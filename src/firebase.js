@@ -1,17 +1,17 @@
 import { initializeApp } from "firebase/app";
 import {
-  getAuth, GoogleAuthProvider, OAuthProvider,
+  getAuth, GoogleAuthProvider,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, signOut, onAuthStateChanged
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// أضيفي بيانات مشروع Firebase من Firebase Console داخل ملف .env.local
+// Firebase Web config (public client configuration; Firestore Rules protect user data).
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyD7zSd65y4y5QP9sgwuNKd4pahRpvRtUEc",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "planner-2027-9c3b6.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "planner-2027-9c3b6",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:678560645853:web:cf2f367a1bedce01111134"
 };
 export const firebaseReady = Object.values(firebaseConfig).every(Boolean);
 const app = firebaseReady ? initializeApp(firebaseConfig) : null;
@@ -21,5 +21,4 @@ export const watchAuth = (callback) => auth ? onAuthStateChanged(auth, callback)
 export const registerEmail = (email, password) => createUserWithEmailAndPassword(auth, email, password);
 export const loginEmail = (email, password) => signInWithEmailAndPassword(auth, email, password);
 export const loginGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
-export const loginApple = () => signInWithPopup(auth, new OAuthProvider("apple.com"));
 export const logout = () => signOut(auth);

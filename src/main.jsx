@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, CalendarDays, Target, Heart, Wallet, BookHeart, ListChecks,
   Sparkles, Plus, Check, Trash2, Menu, X, ChevronLeft, ChevronRight,
   Flower2, Crown, LogOut, LockKeyhole, Cloud, Star, Sun, Moon, ArrowUpRight
 } from "lucide-react";
-import { firebaseReady, watchAuth, registerEmail, loginEmail, loginGoogle, loginApple, logout } from "./firebase";
+import { firebaseReady, db, watchAuth, registerEmail, loginEmail, loginGoogle, logout } from "./firebase";
 import "./style.css";
 
 const initialHabits = [
@@ -29,23 +30,67 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [dataReady, setDataReady] = useState(false);
+  const [dataError, setDataError] = useState("");
   const [page, setPage] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem("p27-tasks") || '[{"id":1,"text":"حددي أهم 3 أولويات لهذا الأسبوع","done":false},{"id":2,"text":"رتبي مساحة العمل","done":false}]'));
-  const [habits, setHabits] = useState(() => JSON.parse(localStorage.getItem("p27-habits") || "null") || initialHabits);
-  const [goals, setGoals] = useState(() => JSON.parse(localStorage.getItem("p27-goals") || '[{"id":1,"name":"أهتم بصحتي","category":"الصحة","progress":20},{"id":2,"name":"أتعلم مهارة جديدة","category":"التطوير","progress":10}]'));
+  const [tasks, setTasks] = useState([{id:1,text:"حددي أهم 3 أولويات لهذا الأسبوع",done:false},{id:2,text:"رتبي مساحة العمل",done:false}]);
+  const [habits, setHabits] = useState(initialHabits);
+  const [goals, setGoals] = useState([{id:1,name:"أهتم بصحتي",category:"الصحة",progress:20},{id:2,name:"أتعلم مهارة جديدة",category:"التطوير",progress:10}]);
   const [newText, setNewText] = useState("");
   const [newGoal, setNewGoal] = useState("");
-  const [journal, setJournal] = useState(() => localStorage.getItem("p27-journal") || "");
+  const [journal, setJournal] = useState("");
   const [month, setMonth] = useState(0);
   const [income, setIncome] = useState("5000");
   const [expenses, setExpenses] = useState("1800");
 
-  useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); }), []);
-  useEffect(() => localStorage.setItem("p27-tasks", JSON.stringify(tasks)), [tasks]);
-  useEffect(() => localStorage.setItem("p27-habits", JSON.stringify(habits)), [habits]);
-  useEffect(() => localStorage.setItem("p27-goals", JSON.stringify(goals)), [goals]);
-  useEffect(() => localStorage.setItem("p27-journal", journal), [journal]);
+  useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); setDataReady(false); setDataError(""); }), []);
+
+  // Load this user's planner from their private Firestore document.
+  useEffect(() => {
+    if (!user?.uid || !db) return;
+    let active = true;
+    setTasks([{id:1,text:"حددي أهم 3 أولويات لهذا الأسبوع",done:false},{id:2,text:"رتبي مساحة العمل",done:false}]);
+    setHabits(initialHabits);
+    setGoals([{id:1,name:"أهتم بصحتي",category:"الصحة",progress:20},{id:2,name:"أتعلم مهارة جديدة",category:"التطوير",progress:10}]);
+    setJournal(""); setIncome("5000"); setExpenses("1800");
+    const load = async () => {
+      try {
+        const ref = doc(db, "users", user.uid, "planner", "current");
+        const snap = await getDoc(ref);
+        if (!active) return;
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.tasks)) setTasks(data.tasks);
+          if (Array.isArray(data.habits)) setHabits(data.habits);
+          if (Array.isArray(data.goals)) setGoals(data.goals);
+          if (typeof data.journal === "string") setJournal(data.journal);
+          if (data.income !== undefined) setIncome(String(data.income));
+          if (data.expenses !== undefined) setExpenses(String(data.expenses));
+        }
+        setDataReady(true);
+      } catch (err) {
+        if (active) { setDataError("تعذر تحميل بياناتك. تحققي من اتصالك وقواعد Firestore ثم أعيدي المحاولة."); setDataReady(false); }
+      }
+    };
+    load();
+    return () => { active = false; };
+  }, [user?.uid]);
+
+  // Persist changes only after the signed-in user's document has loaded.
+  useEffect(() => {
+    if (!user?.uid || !db || !dataReady) return;
+    const ref = doc(db, "users", user.uid, "planner", "current");
+    const timer = window.setTimeout(async () => {
+      try {
+        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, updatedAt: serverTimestamp() }, { merge: true });
+        setDataError("");
+      } catch (err) {
+        setDataError("لم نتمكن من حفظ التغييرات. تحققي من اتصالك بالإنترنت.");
+      }
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [user?.uid, dataReady, tasks, habits, goals, journal, income, expenses]);
 
   const doneTasks = tasks.filter(t => t.done).length;
   const progress = tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0;
@@ -62,14 +107,16 @@ function App() {
   async function social(provider) {
     try {
       if (!firebaseReady) throw new Error("يلزم إعداد Firebase أولًا. راجعي ملف README.");
-      await (provider === "google" ? loginGoogle() : loginApple());
+      if (provider !== "google") return;
+      await loginGoogle();
     } catch (err) { setAuthError(err.message); }
   }
   function addTask(e) { e.preventDefault(); if (!newText.trim()) return; setTasks([...tasks, {id:Date.now(),text:newText.trim(),done:false}]); setNewText(""); }
   function addGoal(e) { e.preventDefault(); if (!newGoal.trim()) return; setGoals([...goals,{id:Date.now(),name:newGoal.trim(),category:"شخصي",progress:0}]); setNewGoal(""); }
 
   if (!authChecked) return <div className="loading">لحظة ونجهز مساحتك ✨</div>;
-  if (!user) return <AuthScreen mode={authMode} setMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} submit={submitAuth} social={social} error={authError} demo={() => setUser({email:"demo@planner2027.app", displayName:"ضيفتنا"})} />;
+  if (!user) return <AuthScreen mode={authMode} setMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} submit={submitAuth} social={social} error={authError} />;
+  if (!dataReady) return <div className="loading">{dataError || "جارٍ تحميل بلانرك الخاص من السحابة… ✨"}</div>;
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
@@ -82,6 +129,7 @@ function App() {
     <main className="main">
       <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
       <div className="content">
+        {dataError && <div className="error data-error">{dataError}</div>}
         {page==="home" && <Home today={today} tasks={tasks} habits={habits} goals={goals} progress={progress} setPage={setPage}/>}
         {page==="tasks" && <Tasks tasks={tasks} setTasks={setTasks} newText={newText} setNewText={setNewText} addTask={addTask}/>}
         {page==="calendar" && <Calendar month={month} setMonth={setMonth}/>}
@@ -96,8 +144,8 @@ function App() {
   </div>;
 }
 
-function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,social,error,demo}) {
- return <div className="auth-wrap"><div className="auth-art"><div className="art-orbit orbit1"/><div className="art-orbit orbit2"/><div className="art-copy"><div className="art-icon">✿</div><p>مساحتك.. أحلامك.. حكايتك</p><h1>خلي 2027<br/><em>سنتك أنتِ.</em></h1><span>خططي بهدوء، تقدمي بثقة، واحتفلي بكل خطوة.</span><div className="floating f1">🌷</div><div className="floating f2">⭐</div><div className="floating f3">🦋</div></div></div><div className="auth-panel"><div className="auth-brand"><div className="brand-mark"><Flower2/></div><b>بلانر 2027</b></div><div className="auth-box"><span className="eyebrow">أهلًا بكِ في مساحتك ♡</span><h2>{mode==="login"?"سعيدة بعودتك!":"ابدئي حكايتك الجديدة"}</h2><p>كل بداية جميلة تبدأ بخطوة صغيرة.</p><form onSubmit={submit}><label>البريد الإلكتروني</label><input type="email" required placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>كلمة المرور</label><input type="password" required minLength="6" placeholder="6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)}/><button className="primary wide">{mode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button></form><div className="or"><span/>أو تابعي باستخدام<span/></div><button className="social" onClick={()=>social("google")}><b>G</b> المتابعة باستخدام Google</button><button className="social" onClick={()=>social("apple")}><b>●</b> المتابعة باستخدام Apple</button>{error&&<div className="error">{error}</div>}<button className="demo-btn" onClick={demo}>استكشاف النسخة التجريبية بدون حساب</button><div className="switch-auth">{mode==="login"?"ما عندك حساب؟":"عندك حساب بالفعل؟"} <button onClick={()=>setMode(mode==="login"?"signup":"login")}>{mode==="login"?"أنشئي حسابك":"سجّلي الدخول"}</button></div><small className="terms"><LockKeyhole size={12}/> بياناتك خاصة وآمنة.</small></div></div></div>
+function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,social,error}) {
+ return <div className="auth-wrap"><div className="auth-art"><div className="art-orbit orbit1"/><div className="art-orbit orbit2"/><div className="art-copy"><div className="art-icon">✿</div><p>مساحتك.. أحلامك.. حكايتك</p><h1>خلي 2027<br/><em>سنتك أنتِ.</em></h1><span>خططي بهدوء، تقدمي بثقة، واحتفلي بكل خطوة.</span><div className="floating f1">🌷</div><div className="floating f2">⭐</div><div className="floating f3">🦋</div></div></div><div className="auth-panel"><div className="auth-brand"><div className="brand-mark"><Flower2/></div><b>بلانر 2027</b></div><div className="auth-box"><span className="eyebrow">أهلًا بكِ في مساحتك ♡</span><h2>{mode==="login"?"سعيدة بعودتك!":"ابدئي حكايتك الجديدة"}</h2><p>كل بداية جميلة تبدأ بخطوة صغيرة.</p><form onSubmit={submit}><label>البريد الإلكتروني</label><input type="email" required placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>كلمة المرور</label><input type="password" required minLength="6" placeholder="6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)}/><button className="primary wide">{mode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button></form><div className="or"><span/>أو تابعي باستخدام<span/></div><button className="social" onClick={()=>social("google")}><b>G</b> المتابعة باستخدام Google</button>{error&&<div className="error">{error}</div>}<div className="switch-auth">{mode==="login"?"ما عندك حساب؟":"عندك حساب بالفعل؟"} <button onClick={()=>setMode(mode==="login"?"signup":"login")}>{mode==="login"?"أنشئي حسابك":"سجّلي الدخول"}</button></div><small className="terms"><LockKeyhole size={12}/> بياناتك خاصة وآمنة.</small></div></div></div>
 }
 function PageHead({eyebrow,title,sub,icon:Icon=Sparkles}){return <div className="page-head"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></div><div className="head-icon"><Icon size={27}/></div></div>}
 function Home({today,tasks,habits,goals,progress,setPage}) {
@@ -115,6 +163,6 @@ function Calendar({month,setMonth}){const months=["يناير","فبراير","�
 function Goals({goals,setGoals,newGoal,setNewGoal,addGoal}){return <><PageHead eyebrow="أحلامك تستاهل" title="أهداف 2027" sub="حوّلي أمنياتك إلى خطوات واضحة." icon={Target}/><form className="add-form goal-add" onSubmit={addGoal}><input placeholder="اكتبي هدفًا جديدًا..." value={newGoal} onChange={e=>setNewGoal(e.target.value)}/><button className="primary"><Plus size={17}/> إضافة هدف</button></form><div className="goal-grid">{goals.map((g,i)=><div className={`goal-card gc${i%4}`} key={g.id}><div className="goal-emoji">{["🌱","🦋","🌈","🌸"][i%4]}</div><span>{g.category}</span><h3>{g.name}</h3><div className="goal-progress"><input aria-label="نسبة التقدم" type="range" min="0" max="100" value={g.progress} onChange={e=>setGoals(goals.map(x=>x.id===g.id?{...x,progress:+e.target.value}:x))}/><b>{g.progress}%</b></div><button className="delete-goal" onClick={()=>setGoals(goals.filter(x=>x.id!==g.id))}><Trash2 size={15}/> حذف الهدف</button></div>)}</div>{!goals.length&&<div className="empty">كل إنجاز كبير يبدأ بهدف صغير ✨</div>}</>}
 function Habits({habits,setHabits}){return <><PageHead eyebrow="اعتني بنفسك" title="متابعة العادات" sub="الاستمرارية أهم من المثالية. كل يوم فرصة جديدة." icon={Heart}/><div className="habit-grid">{habits.map(h=><button className={`habit-card ${h.done?"habit-done":""}`} key={h.id} onClick={()=>setHabits(habits.map(x=>x.id===h.id?{...x,done:!x.done}:x))}><span>{h.emoji}</span><b>{h.name}</b><small>{h.done?"أنجزتِها اليوم، أحسنتِ!":"اضغطي عند الإنجاز"}</small><i>{h.done?<Check/>:<Plus/>}</i></button>)}</div></>}
 function Budget({income,setIncome,expenses,setExpenses}){const balance=Number(income||0)-Number(expenses||0);return <><PageHead eyebrow="فلوسك بوعي" title="ميزانيتي" sub="تابعي دخلك ومصروفاتك وخلي أهدافك المالية واضحة." icon={Wallet}/><div className="budget-summary"><div><span>المتبقي</span><strong>{balance.toLocaleString("ar-SA")} ر.س</strong><small>هذا ملخص تجريبي قابل للتعديل</small></div><div className="budget-spark">💸</div></div><div className="budget-grid"><label className="panel budget-input"><span>💚 الدخل الشهري (ر.س)</span><input type="number" value={income} onChange={e=>setIncome(e.target.value)}/></label><label className="panel budget-input"><span>🧡 المصروفات (ر.س)</span><input type="number" value={expenses} onChange={e=>setExpenses(e.target.value)}/></label></div></>}
-function Journal({journal,setJournal}){return <><PageHead eyebrow="مساحة آمنة لأفكارك" title="يومياتي ♡" sub="اكتبي بدون ترتيب، وبدون أحكام. هذه مساحتك." icon={BookHeart}/><section className="journal-paper"><div className="journal-date">✿ صفحة جديدة · 2027</div><h2>كيف كان يومك؟</h2><p>وش الشيء اللي أسعدك اليوم؟ وش ودك تتركينه خلفك؟</p><textarea value={journal} onChange={e=>setJournal(e.target.value)} placeholder="عزيزتي أنا..."/><small>يتم حفظ كتابتك تلقائيًا على هذا الجهاز في النسخة التجريبية.</small></section></>}
+function Journal({journal,setJournal}){return <><PageHead eyebrow="مساحة آمنة لأفكارك" title="يومياتي ♡" sub="اكتبي بدون ترتيب، وبدون أحكام. هذه مساحتك." icon={BookHeart}/><section className="journal-paper"><div className="journal-date">✿ صفحة جديدة · 2027</div><h2>كيف كان يومك؟</h2><p>وش الشيء اللي أسعدك اليوم؟ وش ودك تتركينه خلفك؟</p><textarea value={journal} onChange={e=>setJournal(e.target.value)} placeholder="عزيزتي أنا..."/><small>تُحفظ كتابتك تلقائيًا في حسابك الخاص.</small></section></>}
 function PlusPage(){return <div className="plus-page"><div className="plus-crown"><Crown/></div><span className="eyebrow">مساحة أوسع لأحلامك</span><h1>بلانر Plus</h1><p>مزايا إضافية تساعدك تخططين بتفاصيل أكثر.</p><div className="plus-features"><span>✦ قوالب تخطيط إضافية</span><span>✦ تقارير تقدم شهرية</span><span>✦ تصدير وتنزيل صفحاتك</span><span>✦ تخصيص الألوان والثيمات</span></div><button className="primary" disabled>قريبًا — الاشتراكات قيد التجهيز</button></div>}
 createRoot(document.getElementById("root")).render(<App/>);

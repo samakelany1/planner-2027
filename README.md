@@ -1,37 +1,38 @@
-# بلانر 2027 — نسخة البداية
+# بلانر 2027
 
-واجهة عربية RTL متجاوبة لمخطط سنوي بنموذج Freemium، مبنية بـ React + Vite + Firebase.
+واجهة عربية RTL لمخطط سنوي لعام 2027 مبنية باستخدام React وVite وFirebase.
 
 ## التشغيل محليًا
-1. ثبّتي Node.js (الإصدار 20 أو أحدث).
-2. افتحي مجلد المشروع في الطرفية.
-3. نفّذي:
-   ```bash
-   npm install
-   cp .env.example .env.local
-   npm run dev
-   ```
-4. أضيفي بيانات تطبيق الويب إلى `.env.local` محليًا. لا ترفعي `.env.local` إلى GitHub؛ فهو مستثنى في `.gitignore`.
 
-## إعداد Firebase
-1. أنشئي مشروعًا في Firebase Console.
-2. أضيفي Web App وانسخي القيم إلى `.env.local`.
-3. من Authentication > Sign-in method فعّلي Email/Password وGoogle وApple.
-4. لإعداد Apple تحتاجين Service ID وTeam ID وKey ID والمفتاح الخاص، وضبط النطاقات في Apple Developer.
-5. أنشئي Firestore Database.
+1. ثبتي Node.js (الإصدار 20 أو أحدث).
+2. انسخي `.env.example` إلى `.env.local` وضعي إعدادات Firebase Web App.
+3. نفذي `npm install` ثم `npm run dev`.
 
-## تنبيه مهم قبل الإطلاق
-هذه نسخة MVP واجهة/تجربة أولية. تسجيل الدخول الحقيقي يعمل بعد إضافة إعدادات Firebase. يوجد زر استكشاف تجريبي لتجربة الواجهة دون إعداد حساب. المهام والعادات والأهداف واليوميات والميزانية حاليًا محفوظة محليًا في المتصفح، وليست متزامنة مع حساب Firebase أو بين الأجهزة. لا تستخدمي بيانات حساسة في هذه النسخة.
+## Firebase
 
-قبل الإطلاق العام يجب:
-- نقل بيانات كل مستخدم إلى Firestore تحت `users/{uid}/...` مع Security Rules تمنع قراءة أو تعديل بيانات مستخدم آخر.
-- إضافة قواعد تحقق وتحديد أحجام للمدخلات.
-- تنفيذ باقات Freemium فعليًا، وربط الدفع ومزايا Plus بمزود دفع مناسب.
-- إضافة استعادة كلمة المرور، تأكيد البريد، سياسة الخصوصية، الشروط، وحذف الحساب.
-- اختبار Google وApple على نطاق HTTPS فعلي.
-- إضافة نسخ احتياطي ومراقبة أخطاء واختبار صلاحيات.
+- Authentication: فعّلي Email/Password وGoogle.
+- Firestore: أنشئي قاعدة بيانات في Production mode.
+- تُحفظ بيانات كل مستخدمة في `users/{uid}/planner/current`.
+- تأكدي من نشر قواعد Firestore التي تقصر الوصول على صاحب الحساب:
 
-## هيكل المشروع
-- `src/main.jsx`: الواجهة والتفاعلات الأساسية.
-- `src/firebase.js`: تهيئة Firebase ومزودي تسجيل الدخول.
-- `src/style.css`: التصميم المتجاوب والهوية البصرية.
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
+```
+
+إعدادات Firebase الخاصة بتطبيق الويب ليست Service Account credentials. لا تضعي أي Service Account key أو مفاتيح خادم في مستودع عام.
+
+## ملاحظات
+
+- تسجيل الدخول بالبريد الإلكتروني وكلمة المرور وGoogle مدعوم.
+- تسجيل Apple مخفي مؤقتًا حتى إكمال إعداد Apple Developer وFirebase.
+- لا توجد مدفوعات أو اشتراكات Plus مفعّلة بعد؛ الواجهة تعرض الميزة كقريبًا.
