@@ -1,0 +1,120 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  LayoutDashboard, CalendarDays, Target, Heart, Wallet, BookHeart, ListChecks,
+  Sparkles, Plus, Check, Trash2, Menu, X, ChevronLeft, ChevronRight,
+  Flower2, Crown, LogOut, LockKeyhole, Cloud, Star, Sun, Moon, ArrowUpRight
+} from "lucide-react";
+import { firebaseReady, watchAuth, registerEmail, loginEmail, loginGoogle, loginApple, logout } from "./firebase";
+import "./style.css";
+
+const initialHabits = [
+  { id: 1, name: "شرب الماء", emoji: "💧", done: false },
+  { id: 2, name: "قراءة 10 صفحات", emoji: "📚", done: false },
+  { id: 3, name: "حركة ونشاط", emoji: "🌷", done: false },
+  { id: 4, name: "وقت لنفسي", emoji: "🧘🏻‍♀️", done: false },
+];
+const nav = [
+  ["الرئيسية", LayoutDashboard, "home"], ["المهام", ListChecks, "tasks"],
+  ["التقويم", CalendarDays, "calendar"], ["أهدافي", Target, "goals"],
+  ["عاداتي", Heart, "habits"], ["ميزانيتي", Wallet, "budget"],
+  ["يومياتي", BookHeart, "journal"]
+];
+const today = new Intl.DateTimeFormat("ar-SA", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [page, setPage] = useState("home");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem("p27-tasks") || '[{"id":1,"text":"حددي أهم 3 أولويات لهذا الأسبوع","done":false},{"id":2,"text":"رتبي مساحة العمل","done":false}]'));
+  const [habits, setHabits] = useState(() => JSON.parse(localStorage.getItem("p27-habits") || "null") || initialHabits);
+  const [goals, setGoals] = useState(() => JSON.parse(localStorage.getItem("p27-goals") || '[{"id":1,"name":"أهتم بصحتي","category":"الصحة","progress":20},{"id":2,"name":"أتعلم مهارة جديدة","category":"التطوير","progress":10}]'));
+  const [newText, setNewText] = useState("");
+  const [newGoal, setNewGoal] = useState("");
+  const [journal, setJournal] = useState(() => localStorage.getItem("p27-journal") || "");
+  const [month, setMonth] = useState(0);
+  const [income, setIncome] = useState("5000");
+  const [expenses, setExpenses] = useState("1800");
+
+  useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); }), []);
+  useEffect(() => localStorage.setItem("p27-tasks", JSON.stringify(tasks)), [tasks]);
+  useEffect(() => localStorage.setItem("p27-habits", JSON.stringify(habits)), [habits]);
+  useEffect(() => localStorage.setItem("p27-goals", JSON.stringify(goals)), [goals]);
+  useEffect(() => localStorage.setItem("p27-journal", journal), [journal]);
+
+  const doneTasks = tasks.filter(t => t.done).length;
+  const progress = tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0;
+  const pageTitle = nav.find(n => n[2] === page)?.[0] || "الرئيسية";
+
+  async function submitAuth(e) {
+    e.preventDefault(); setAuthError("");
+    try {
+      if (!firebaseReady) throw new Error("يلزم إعداد Firebase أولًا. راجعي ملف README.");
+      if (authMode === "signup") await registerEmail(email, password);
+      else await loginEmail(email, password);
+    } catch (err) { setAuthError(err.code === "auth/invalid-credential" ? "البريد أو كلمة المرور غير صحيحة." : err.message); }
+  }
+  async function social(provider) {
+    try {
+      if (!firebaseReady) throw new Error("يلزم إعداد Firebase أولًا. راجعي ملف README.");
+      await (provider === "google" ? loginGoogle() : loginApple());
+    } catch (err) { setAuthError(err.message); }
+  }
+  function addTask(e) { e.preventDefault(); if (!newText.trim()) return; setTasks([...tasks, {id:Date.now(),text:newText.trim(),done:false}]); setNewText(""); }
+  function addGoal(e) { e.preventDefault(); if (!newGoal.trim()) return; setGoals([...goals,{id:Date.now(),name:newGoal.trim(),category:"شخصي",progress:0}]); setNewGoal(""); }
+
+  if (!authChecked) return <div className="loading">لحظة ونجهز مساحتك ✨</div>;
+  if (!user) return <AuthScreen mode={authMode} setMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} submit={submitAuth} social={social} error={authError} demo={() => setUser({email:"demo@planner2027.app", displayName:"ضيفتنا"})} />;
+
+  return <div className="app-shell">
+    <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
+      <div className="brand"><div className="brand-mark"><Flower2 size={25}/></div><div><b>بلانر <span>2027</span></b><small>سنة تشبهك ♡</small></div><button className="close-menu" onClick={()=>setMobileOpen(false)}><X/></button></div>
+      <div className="profile"><div className="avatar">🌼</div><div><b>{user.displayName || user.email?.split("@")[0] || "صديقتنا"}</b><small>مساحتك الخاصة</small></div><span className="online-dot"/></div>
+      <p className="nav-label">مساحتي</p>
+      <nav>{nav.map(([label,Icon,id])=><button key={id} className={page===id?"nav-item active":"nav-item"} onClick={()=>{setPage(id);setMobileOpen(false)}}><Icon size={18}/><span>{label}</span>{id==="goals"&&<span className="nav-count">{goals.length}</span>}</button>)}</nav>
+      <div className="sidebar-bottom"><div className="upgrade-mini"><Crown size={20}/><b>مساحة أكبر لأحلامك</b><small>اكتشفي مزايا بلانر بلس</small><button onClick={()=>setPage("plus")}>اكتشفي Plus <ArrowUpRight size={14}/></button></div><button className="logout" onClick={()=>logout()}><LogOut size={17}/> تسجيل الخروج</button></div>
+    </aside>
+    <main className="main">
+      <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
+      <div className="content">
+        {page==="home" && <Home today={today} tasks={tasks} habits={habits} goals={goals} progress={progress} setPage={setPage}/>}
+        {page==="tasks" && <Tasks tasks={tasks} setTasks={setTasks} newText={newText} setNewText={setNewText} addTask={addTask}/>}
+        {page==="calendar" && <Calendar month={month} setMonth={setMonth}/>}
+        {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
+        {page==="habits" && <Habits habits={habits} setHabits={setHabits}/>}
+        {page==="budget" && <Budget income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses}/>}
+        {page==="journal" && <Journal journal={journal} setJournal={setJournal}/>}
+        {page==="plus" && <PlusPage/>}
+      </div>
+      <footer>صُممت بحب لتكون 2027 سنة مليانة إنجازات <span>✿</span></footer>
+    </main>
+  </div>;
+}
+
+function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,social,error,demo}) {
+ return <div className="auth-wrap"><div className="auth-art"><div className="art-orbit orbit1"/><div className="art-orbit orbit2"/><div className="art-copy"><div className="art-icon">✿</div><p>مساحتك.. أحلامك.. حكايتك</p><h1>خلي 2027<br/><em>سنتك أنتِ.</em></h1><span>خططي بهدوء، تقدمي بثقة، واحتفلي بكل خطوة.</span><div className="floating f1">🌷</div><div className="floating f2">⭐</div><div className="floating f3">🦋</div></div></div><div className="auth-panel"><div className="auth-brand"><div className="brand-mark"><Flower2/></div><b>بلانر 2027</b></div><div className="auth-box"><span className="eyebrow">أهلًا بكِ في مساحتك ♡</span><h2>{mode==="login"?"سعيدة بعودتك!":"ابدئي حكايتك الجديدة"}</h2><p>كل بداية جميلة تبدأ بخطوة صغيرة.</p><form onSubmit={submit}><label>البريد الإلكتروني</label><input type="email" required placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>كلمة المرور</label><input type="password" required minLength="6" placeholder="6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)}/><button className="primary wide">{mode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button></form><div className="or"><span/>أو تابعي باستخدام<span/></div><button className="social" onClick={()=>social("google")}><b>G</b> المتابعة باستخدام Google</button><button className="social" onClick={()=>social("apple")}><b>●</b> المتابعة باستخدام Apple</button>{error&&<div className="error">{error}</div>}<button className="demo-btn" onClick={demo}>استكشاف النسخة التجريبية بدون حساب</button><div className="switch-auth">{mode==="login"?"ما عندك حساب؟":"عندك حساب بالفعل؟"} <button onClick={()=>setMode(mode==="login"?"signup":"login")}>{mode==="login"?"أنشئي حسابك":"سجّلي الدخول"}</button></div><small className="terms"><LockKeyhole size={12}/> بياناتك خاصة وآمنة.</small></div></div></div>
+}
+function PageHead({eyebrow,title,sub,icon:Icon=Sparkles}){return <div className="page-head"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></div><div className="head-icon"><Icon size={27}/></div></div>}
+function Home({today,tasks,habits,goals,progress,setPage}) {
+ const done=habits.filter(h=>h.done).length;
+ return <><div className="welcome-row"><div><span className="eyebrow">الثلاثاء؟ لا، يوم جديد وفرصة جديدة ✨</span><h1>أهلًا بكِ في مساحتك <span>♡</span></h1><p>{today} · خذي يومك خطوة بخطوة.</p></div><div className="welcome-sticker">🌈</div></div>
+ <section className="hero-banner"><div className="hero-deco">✿</div><div><span>YOUR YEAR, YOUR WAY</span><h2>2027.. اكتبيها<br/>بطريقتك الجميلة.</h2><p>ما تحتاجين تكونين مثالية، بس استمري.</p></div><div className="hero-sun">☀️</div></section>
+ <div className="stats-grid"><Stat color="pink" icon={ListChecks} label="المهام المكتملة" value={`${tasks.filter(t=>t.done).length}/${tasks.length}`} note="خطوة وراء خطوة"/><Stat color="purple" icon={Target} label="أهدافك" value={goals.length} note="أحلام قابلة للتحقيق"/><Stat color="mint" icon={Heart} label="عادات اليوم" value={`${done}/${habits.length}`} note="اهتمي بنفسك"/><Stat color="yellow" icon={Star} label="إنجاز اليوم" value={`${progress}%`} note="أنتِ تتقدمين!"/> </div>
+ <div className="home-grid"><section className="panel"><div className="panel-title"><div><h3>قائمة اليوم</h3><small>ابدئي بالأهم، والباقي يجي ✨</small></div><button className="text-link" onClick={()=>setPage("tasks")}>كل المهام <ChevronLeft size={15}/></button></div><div className="task-list">{tasks.slice(0,4).map(t=><div className="task-line" key={t.id}><span className={t.done?"task-check checked":"task-check"}>{t.done&&<Check size={13}/>}</span><span className={t.done?"done-text":""}>{t.text}</span></div>)}</div><div className="progress-foot"><div className="progress-track"><i style={{width:`${progress}%`}}/></div><b>{progress}%</b></div></section>
+ <section className="panel habit-panel"><div className="panel-title"><div><h3>عادات صغيرة، فرق كبير</h3><small>تشيكي على عاداتك اليوم</small></div><button className="round-link" onClick={()=>setPage("habits")}><ChevronLeft size={17}/></button></div>{habits.slice(0,4).map(h=><div className="habit-line" key={h.id}><span>{h.emoji}</span><b>{h.name}</b><i className={h.done?"habit-tick on":"habit-tick"}>{h.done&&<Check size={13}/>}</i></div>)}</section></div>
+ <div className="quote-card"><span>“</span><p>لا تستهيني بالخطوات الصغيرة، فهي تصنع المسافات الكبيرة.</p><small>تذكير لطيف لكِ اليوم ♡</small><Flower2/></div></>
+}
+function Stat({color,icon:Icon,label,value,note}){return <div className={`stat-card ${color}`}><div className="stat-top"><span>{label}</span><Icon size={19}/></div><strong>{value}</strong><small>{note}</small></div>}
+function Tasks({tasks,setTasks,newText,setNewText,addTask}){return <><PageHead eyebrow="خطوة بخطوة" title="مهامك ✨" sub="رتبي أفكارك وخلي تركيزك على اللي يهمك." icon={ListChecks}/><section className="panel"><form className="add-form" onSubmit={addTask}><input placeholder="وش حابة تنجزين؟" value={newText} onChange={e=>setNewText(e.target.value)}/><button className="primary"><Plus size={17}/> إضافة مهمة</button></form><div className="task-full">{tasks.map(t=><div className="task-row" key={t.id}><button className={t.done?"check-btn checked":"check-btn"} onClick={()=>setTasks(tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x))}>{t.done&&<Check size={15}/>}</button><span className={t.done?"done-text":""}>{t.text}</span><button className="delete-btn" onClick={()=>setTasks(tasks.filter(x=>x.id!==t.id))}><Trash2 size={16}/></button></div>)}</div>{!tasks.length&&<div className="empty">قائمتك فاضية.. أضيفي أول مهمة 🌷</div>}</section></>}
+function Calendar({month,setMonth}){const months=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];const start=new Date(2027,month,1).getDay();const days=new Date(2027,month+1,0).getDate();return <><PageHead eyebrow="كل يوم فرصة" title="تقويم 2027" sub="نظرة على سنتك، شهرًا بيوم." icon={CalendarDays}/><section className="panel calendar-panel"><div className="calendar-head"><button onClick={()=>setMonth((month+11)%12)}><ChevronRight/></button><h2>{months[month]} <span>2027</span></h2><button onClick={()=>setMonth((month+1)%12)}><ChevronLeft/></button></div><div className="calendar-grid">{["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"].map(d=><b key={d}>{d}</b>)}{Array.from({length:start},(_,i)=><i key={"e"+i}/>)}{Array.from({length:days},(_,i)=><span className="calendar-day" key={i}>{i+1}</span>)}</div><div className="calendar-note">🌼 اتركي مساحة للأشياء الجميلة غير المخطط لها.</div></section></>}
+function Goals({goals,setGoals,newGoal,setNewGoal,addGoal}){return <><PageHead eyebrow="أحلامك تستاهل" title="أهداف 2027" sub="حوّلي أمنياتك إلى خطوات واضحة." icon={Target}/><form className="add-form goal-add" onSubmit={addGoal}><input placeholder="اكتبي هدفًا جديدًا..." value={newGoal} onChange={e=>setNewGoal(e.target.value)}/><button className="primary"><Plus size={17}/> إضافة هدف</button></form><div className="goal-grid">{goals.map((g,i)=><div className={`goal-card gc${i%4}`} key={g.id}><div className="goal-emoji">{["🌱","🦋","🌈","🌸"][i%4]}</div><span>{g.category}</span><h3>{g.name}</h3><div className="goal-progress"><input aria-label="نسبة التقدم" type="range" min="0" max="100" value={g.progress} onChange={e=>setGoals(goals.map(x=>x.id===g.id?{...x,progress:+e.target.value}:x))}/><b>{g.progress}%</b></div><button className="delete-goal" onClick={()=>setGoals(goals.filter(x=>x.id!==g.id))}><Trash2 size={15}/> حذف الهدف</button></div>)}</div>{!goals.length&&<div className="empty">كل إنجاز كبير يبدأ بهدف صغير ✨</div>}</>}
+function Habits({habits,setHabits}){return <><PageHead eyebrow="اعتني بنفسك" title="متابعة العادات" sub="الاستمرارية أهم من المثالية. كل يوم فرصة جديدة." icon={Heart}/><div className="habit-grid">{habits.map(h=><button className={`habit-card ${h.done?"habit-done":""}`} key={h.id} onClick={()=>setHabits(habits.map(x=>x.id===h.id?{...x,done:!x.done}:x))}><span>{h.emoji}</span><b>{h.name}</b><small>{h.done?"أنجزتِها اليوم، أحسنتِ!":"اضغطي عند الإنجاز"}</small><i>{h.done?<Check/>:<Plus/>}</i></button>)}</div></>}
+function Budget({income,setIncome,expenses,setExpenses}){const balance=Number(income||0)-Number(expenses||0);return <><PageHead eyebrow="فلوسك بوعي" title="ميزانيتي" sub="تابعي دخلك ومصروفاتك وخلي أهدافك المالية واضحة." icon={Wallet}/><div className="budget-summary"><div><span>المتبقي</span><strong>{balance.toLocaleString("ar-SA")} ر.س</strong><small>هذا ملخص تجريبي قابل للتعديل</small></div><div className="budget-spark">💸</div></div><div className="budget-grid"><label className="panel budget-input"><span>💚 الدخل الشهري (ر.س)</span><input type="number" value={income} onChange={e=>setIncome(e.target.value)}/></label><label className="panel budget-input"><span>🧡 المصروفات (ر.س)</span><input type="number" value={expenses} onChange={e=>setExpenses(e.target.value)}/></label></div></>}
+function Journal({journal,setJournal}){return <><PageHead eyebrow="مساحة آمنة لأفكارك" title="يومياتي ♡" sub="اكتبي بدون ترتيب، وبدون أحكام. هذه مساحتك." icon={BookHeart}/><section className="journal-paper"><div className="journal-date">✿ صفحة جديدة · 2027</div><h2>كيف كان يومك؟</h2><p>وش الشيء اللي أسعدك اليوم؟ وش ودك تتركينه خلفك؟</p><textarea value={journal} onChange={e=>setJournal(e.target.value)} placeholder="عزيزتي أنا..."/><small>يتم حفظ كتابتك تلقائيًا على هذا الجهاز في النسخة التجريبية.</small></section></>}
+function PlusPage(){return <div className="plus-page"><div className="plus-crown"><Crown/></div><span className="eyebrow">مساحة أوسع لأحلامك</span><h1>بلانر Plus</h1><p>مزايا إضافية تساعدك تخططين بتفاصيل أكثر.</p><div className="plus-features"><span>✦ قوالب تخطيط إضافية</span><span>✦ تقارير تقدم شهرية</span><span>✦ تصدير وتنزيل صفحاتك</span><span>✦ تخصيص الألوان والثيمات</span></div><button className="primary" disabled>قريبًا — الاشتراكات قيد التجهيز</button></div>}
+createRoot(document.getElementById("root")).render(<App/>);
