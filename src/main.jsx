@@ -19,7 +19,7 @@ const nav = [
   ["الرئيسية", LayoutDashboard, "home"], ["المهام", ListChecks, "tasks"],
   ["التقويم", CalendarDays, "calendar"], ["أهدافي", Target, "goals"],
   ["عاداتي", Heart, "habits"], ["ميزانيتي", Wallet, "budget"],
-  ["يومياتي", BookHeart, "journal"]
+  ["يومياتي", BookHeart, "journal"], ["إنجازاتي", Star, "achievements"], ["مشترياتي", Wallet, "purchases"], ["التزاماتي", ListChecks, "obligations"], ["ديوني", Cloud, "debts"]
 ];
 const today = new Intl.DateTimeFormat("ar-SA", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
 
@@ -43,6 +43,10 @@ function App() {
   const [month, setMonth] = useState(0);
   const [income, setIncome] = useState("5000");
   const [expenses, setExpenses] = useState("1800");
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("planner-dark") === "1");
+  const [plannerData, setPlannerData] = useState({ events: [], journalEntries: [], achievements: [], purchases: [], obligations: [], debts: [] });
+  const [journalTitle, setJournalTitle] = useState("");
+  const [journalDraft, setJournalDraft] = useState("");
 
   useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); setDataReady(false); setDataError(""); }), []);
 
@@ -54,6 +58,7 @@ function App() {
     setHabits(initialHabits);
     setGoals([{id:1,name:"أهتم بصحتي",category:"الصحة",progress:20},{id:2,name:"أتعلم مهارة جديدة",category:"التطوير",progress:10}]);
     setJournal(""); setIncome("5000"); setExpenses("1800");
+    setPlannerData({ events: [], journalEntries: [], achievements: [], purchases: [], obligations: [], debts: [] });
     const load = async () => {
       try {
         const ref = doc(db, "users", user.uid, "planner", "current");
@@ -67,6 +72,7 @@ function App() {
           if (typeof data.journal === "string") setJournal(data.journal);
           if (data.income !== undefined) setIncome(String(data.income));
           if (data.expenses !== undefined) setExpenses(String(data.expenses));
+          setPlannerData({ events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
         }
         setDataReady(true);
       } catch (err) {
@@ -83,18 +89,20 @@ function App() {
     const ref = doc(db, "users", user.uid, "planner", "current");
     const timer = window.setTimeout(async () => {
       try {
-        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, ...plannerData, updatedAt: serverTimestamp() }, { merge: true });
         setDataError("");
       } catch (err) {
         setDataError("لم نتمكن من حفظ التغييرات. تحققي من اتصالك بالإنترنت.");
       }
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [user?.uid, dataReady, tasks, habits, goals, journal, income, expenses]);
+  }, [user?.uid, dataReady, tasks, habits, goals, journal, income, expenses, plannerData]);
 
   const doneTasks = tasks.filter(t => t.done).length;
   const progress = tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0;
   const pageTitle = nav.find(n => n[2] === page)?.[0] || "الرئيسية";
+  useEffect(() => { localStorage.setItem("planner-dark", darkMode ? "1" : "0"); }, [darkMode]);
+  const updateList = (key, value) => setPlannerData(prev => ({ ...prev, [key]: value }));
 
   async function submitAuth(e) {
     e.preventDefault(); setAuthError("");
@@ -118,7 +126,7 @@ function App() {
   if (!user) return <AuthScreen mode={authMode} setMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} submit={submitAuth} social={social} error={authError} />;
   if (!dataReady) return <div className="loading">{dataError || "جارٍ تحميل بلانرك الخاص من السحابة… ✨"}</div>;
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${darkMode ? "dark-mode" : ""}`}>
     <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
       <div className="brand"><div className="brand-mark"><Flower2 size={25}/></div><div><b>بلانر <span>2027</span></b><small>سنة تشبهك ♡</small></div><button className="close-menu" onClick={()=>setMobileOpen(false)}><X/></button></div>
       <div className="profile"><div className="avatar">🌼</div><div><b>{user.displayName || user.email?.split("@")[0] || "صديقتنا"}</b><small>مساحتك الخاصة</small></div><span className="online-dot"/></div>
@@ -127,16 +135,21 @@ function App() {
       <div className="sidebar-bottom"><div className="upgrade-mini"><Crown size={20}/><b>مساحة أكبر لأحلامك</b><small>اكتشفي مزايا بلانر بلس</small><button onClick={()=>setPage("plus")}>اكتشفي Plus <ArrowUpRight size={14}/></button></div><button className="logout" onClick={()=>logout()}><LogOut size={17}/> تسجيل الخروج</button></div>
     </aside>
     <main className="main">
-      <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
+      <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><button className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} title="تبديل الوضع الليلي">{darkMode?<Sun size={17}/>:<Moon size={17}/>}</button><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
       <div className="content">
         {dataError && <div className="error data-error">{dataError}</div>}
         {page==="home" && <Home today={today} tasks={tasks} habits={habits} goals={goals} progress={progress} setPage={setPage}/>}
         {page==="tasks" && <Tasks tasks={tasks} setTasks={setTasks} newText={newText} setNewText={setNewText} addTask={addTask}/>}
-        {page==="calendar" && <Calendar month={month} setMonth={setMonth}/>}
+        {page==="calendar" && <CalendarEvents events={plannerData.events} onChange={v=>updateList("events",v)}/> }
         {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
         {page==="habits" && <Habits habits={habits} setHabits={setHabits}/>}
         {page==="budget" && <Budget income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses}/>}
-        {page==="journal" && <Journal journal={journal} setJournal={setJournal}/>}
+        {page==="journal" && <Journal journal={journal} setJournal={setJournal} entries={plannerData.journalEntries} updateEntries={v=>updateList("journalEntries",v)} title={journalTitle} setTitle={setJournalTitle} draft={journalDraft} setDraft={setJournalDraft}/>}
+        {page==="achievements" && <CollectionPage title="إنجازاتي" subtitle="احتفلي بكل خطوة تستحق التوثيق." items={plannerData.achievements} onChange={v=>updateList("achievements",v)} fields={[{key:"title",label:"الإنجاز"},{key:"category",label:"التصنيف"},{key:"date",label:"التاريخ",type:"date"},{key:"notes",label:"ملخص",type:"textarea"}]}/>}
+        {page==="purchases" && <CollectionPage title="احتياجات ومشتريات الشهر" subtitle="تابعي المشتريات والميزانية المتوقعة والفعلية." items={plannerData.purchases} onChange={v=>updateList("purchases",v)} fields={[{key:"title",label:"المنتج"},{key:"quantity",label:"الكمية",type:"number"},{key:"expected",label:"السعر المتوقع",type:"number"},{key:"actual",label:"السعر الفعلي",type:"number"},{key:"category",label:"التصنيف"}]}/>}
+        {page==="obligations" && <CollectionPage title="التزاماتي" subtitle="سجلي المبالغ ومواعيد الاستحقاق وحالة السداد." items={plannerData.obligations} onChange={v=>updateList("obligations",v)} fields={[{key:"title",label:"الالتزام"},{key:"amount",label:"المبلغ",type:"number"},{key:"due",label:"تاريخ الاستحقاق",type:"date"},{key:"frequency",label:"الدورية"},{key:"status",label:"الحالة"}]}/>}
+        {page==="debts" && <CollectionPage title="الديون" subtitle="سجلي الديون المستحقة لكِ وعليكِ والدفعات." items={plannerData.debts} onChange={v=>updateList("debts",v)} fields={[{key:"title",label:"الطرف / الوصف"},{key:"direction",label:"نوع الدين (لي / عليّ)"},{key:"total",label:"المبلغ الإجمالي",type:"number"},{key:"paid",label:"المبلغ المدفوع أو المستلم",type:"number"},{key:"date",label:"التاريخ المتوقع",type:"date"}]}/>}
+
         {page==="plus" && <PlusPage/>}
       </div>
       <footer>صُممت بحب لتكون 2027 سنة مليانة إنجازات <span>✿</span></footer>
@@ -163,6 +176,15 @@ function Calendar({month,setMonth}){const months=["يناير","فبراير","�
 function Goals({goals,setGoals,newGoal,setNewGoal,addGoal}){return <><PageHead eyebrow="أحلامك تستاهل" title="أهداف 2027" sub="حوّلي أمنياتك إلى خطوات واضحة." icon={Target}/><form className="add-form goal-add" onSubmit={addGoal}><input placeholder="اكتبي هدفًا جديدًا..." value={newGoal} onChange={e=>setNewGoal(e.target.value)}/><button className="primary"><Plus size={17}/> إضافة هدف</button></form><div className="goal-grid">{goals.map((g,i)=><div className={`goal-card gc${i%4}`} key={g.id}><div className="goal-emoji">{["🌱","🦋","🌈","🌸"][i%4]}</div><span>{g.category}</span><h3>{g.name}</h3><div className="goal-progress"><input aria-label="نسبة التقدم" type="range" min="0" max="100" value={g.progress} onChange={e=>setGoals(goals.map(x=>x.id===g.id?{...x,progress:+e.target.value}:x))}/><b>{g.progress}%</b></div><button className="delete-goal" onClick={()=>setGoals(goals.filter(x=>x.id!==g.id))}><Trash2 size={15}/> حذف الهدف</button></div>)}</div>{!goals.length&&<div className="empty">كل إنجاز كبير يبدأ بهدف صغير ✨</div>}</>}
 function Habits({habits,setHabits}){return <><PageHead eyebrow="اعتني بنفسك" title="متابعة العادات" sub="الاستمرارية أهم من المثالية. كل يوم فرصة جديدة." icon={Heart}/><div className="habit-grid">{habits.map(h=><button className={`habit-card ${h.done?"habit-done":""}`} key={h.id} onClick={()=>setHabits(habits.map(x=>x.id===h.id?{...x,done:!x.done}:x))}><span>{h.emoji}</span><b>{h.name}</b><small>{h.done?"أنجزتِها اليوم، أحسنتِ!":"اضغطي عند الإنجاز"}</small><i>{h.done?<Check/>:<Plus/>}</i></button>)}</div></>}
 function Budget({income,setIncome,expenses,setExpenses}){const balance=Number(income||0)-Number(expenses||0);return <><PageHead eyebrow="فلوسك بوعي" title="ميزانيتي" sub="تابعي دخلك ومصروفاتك وخلي أهدافك المالية واضحة." icon={Wallet}/><div className="budget-summary"><div><span>المتبقي</span><strong>{balance.toLocaleString("ar-SA")} ر.س</strong><small>هذا ملخص تجريبي قابل للتعديل</small></div><div className="budget-spark">💸</div></div><div className="budget-grid"><label className="panel budget-input"><span>💚 الدخل الشهري (ر.س)</span><input type="number" value={income} onChange={e=>setIncome(e.target.value)}/></label><label className="panel budget-input"><span>🧡 المصروفات (ر.س)</span><input type="number" value={expenses} onChange={e=>setExpenses(e.target.value)}/></label></div></>}
-function Journal({journal,setJournal}){return <><PageHead eyebrow="مساحة آمنة لأفكارك" title="يومياتي ♡" sub="اكتبي بدون ترتيب، وبدون أحكام. هذه مساحتك." icon={BookHeart}/><section className="journal-paper"><div className="journal-date">✿ صفحة جديدة · 2027</div><h2>كيف كان يومك؟</h2><p>وش الشيء اللي أسعدك اليوم؟ وش ودك تتركينه خلفك؟</p><textarea value={journal} onChange={e=>setJournal(e.target.value)} placeholder="عزيزتي أنا..."/><small>تُحفظ كتابتك تلقائيًا في حسابك الخاص.</small></section></>}
+
+
+function CollectionPage({title,subtitle,items,onChange,fields}) {
+ const [values,setValues]=useState({});
+ const submit=e=>{e.preventDefault();if(!String(values[fields[0].key]||"").trim())return;onChange([...items,{...values,id:Date.now(),createdAt:new Date().toISOString()}]);setValues({});};
+ return <><PageHead eyebrow="مساحتك المنظمة" title={title} sub={subtitle}/><section className="panel"><form className="collection-form" onSubmit={submit}>{fields.map(f=><label key={f.key}>{f.label}{f.type==="textarea"?<textarea value={values[f.key]||""} onChange={e=>setValues({...values,[f.key]:e.target.value})}/>:<input type={f.type||"text"} value={values[f.key]||""} onChange={e=>setValues({...values,[f.key]:e.target.value})}/>}</label>)}<button className="primary"><Plus size={16}/> إضافة</button></form><div className="collection-list">{items.map(item=><article className="collection-item" key={item.id}><div><b>{item[fields[0].key]}</b><small>{fields.slice(1).map(f=>item[f.key]?`${f.label}: ${item[f.key]}`:null).filter(Boolean).join(" · ")}</small></div><button className="delete-btn" onClick={()=>onChange(items.filter(x=>x.id!==item.id))}><Trash2 size={16}/></button></article>)}</div>{!items.length&&<div className="empty">لا توجد سجلات حتى الآن.</div>}</section></>;
+}
+function CalendarEvents({events,onChange}) { const [title,setTitle]=useState("");const [date,setDate]=useState("2027-01-01");const [time,setTime]=useState("");const submit=e=>{e.preventDefault();if(!title.trim())return;onChange([...events,{id:Date.now(),title,date,time}]);setTitle("");setTime("");};return <><PageHead eyebrow="مواعيدك وخططك" title="التقويم والمواعيد" sub="أضيفي مواعيدك واحتفظي بها في حسابك." icon={CalendarDays}/><section className="panel"><form className="collection-form" onSubmit={submit}><label>عنوان الموعد<input value={title} onChange={e=>setTitle(e.target.value)} required/></label><label>التاريخ<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label><label>الوقت<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label><button className="primary"><Plus size={16}/> إضافة موعد</button></form><div className="collection-list">{[...events].sort((a,b)=>a.date.localeCompare(b.date)).map(ev=><article className="collection-item" key={ev.id}><div><b>{ev.title}</b><small>{ev.date} {ev.time}</small></div><button className="delete-btn" onClick={()=>onChange(events.filter(x=>x.id!==ev.id))}><Trash2 size={16}/></button></article>)}</div>{!events.length&&<div className="empty">تقويمك ينتظر أول موعد 🌷</div>}</section></> }
+function Journal({journal,setJournal,entries,updateEntries,title,setTitle,draft,setDraft}){const save=()=>{if(!draft.trim())return;updateEntries([{id:Date.now(),title:title.trim()||"تدوينة بدون عنوان",content:draft,date:new Date().toISOString().slice(0,10)},...entries]);setTitle("");setDraft("");setJournal("");};return <><PageHead eyebrow="مساحة آمنة لأفكارك" title="يومياتي ♡" sub="كل تدوينة بتاريخها، وذكرياتك تبقى محفوظة." icon={BookHeart}/><section className="journal-paper"><div className="journal-date">✿ {new Date().toLocaleDateString("ar-SA")}</div><h2>كيف كان يومك؟</h2><input className="journal-title-input" placeholder="عنوان التدوينة" value={title} onChange={e=>setTitle(e.target.value)}/><textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="عزيزتي أنا..."/><button className="primary" onClick={save}>حفظ التدوينة</button><small>تُحفظ في حسابك الخاص.</small></section><section className="panel journal-archive"><h3>أرشيف اليوميات</h3>{entries.map(entry=><article className="collection-item" key={entry.id}><div><b>{entry.title}</b><small>{entry.date} · {entry.content}</small></div><button className="delete-btn" onClick={()=>updateEntries(entries.filter(x=>x.id!==entry.id))}><Trash2 size={16}/></button></article>)}{!entries.length&&journal&&<p>{journal}</p>}{!entries.length&&!journal&&<div className="empty">ستظهر تدويناتك هنا.</div>}</section></>}
+
 function PlusPage(){return <div className="plus-page"><div className="plus-crown"><Crown/></div><span className="eyebrow">مساحة أوسع لأحلامك</span><h1>بلانر Plus</h1><p>مزايا إضافية تساعدك تخططين بتفاصيل أكثر.</p><div className="plus-features"><span>✦ قوالب تخطيط إضافية</span><span>✦ تقارير تقدم شهرية</span><span>✦ تصدير وتنزيل صفحاتك</span><span>✦ تخصيص الألوان والثيمات</span></div><button className="primary" disabled>قريبًا — الاشتراكات قيد التجهيز</button></div>}
 createRoot(document.getElementById("root")).render(<App/>);

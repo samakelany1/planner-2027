@@ -7,3 +7,37 @@
 
 .demo-btn{width:100%;border:1px dashed #cdbde1;background:#faf7fd;color:#8d70bd;border-radius:11px;padding:12px;margin-top:10px;font-size:10px}.demo-btn:hover{background:#f3edf9}
 .cloud-status{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#f5f0fb;color:#8066a9;font-size:12px;text-align:center}.data-error{margin:0 0 14px;padding:12px 14px;border-radius:12px}
+
+/* Planner expansion */
+.theme-toggle{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:11px;color:#8d70bd;display:grid;place-items:center}
+.collection-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.collection-form label{display:grid;gap:6px;font-size:10px;color:#82788d}
+.collection-form input,.collection-form textarea,.journal-title-input{width:100%;min-width:0;border:1px solid #eee7f0;background:#fffdfd;border-radius:10px;padding:11px 12px;font:inherit;font-size:11px;color:var(--ink)}
+.collection-form textarea{min-height:44px;resize:vertical}
+.collection-form .primary{min-height:40px}
+.collection-summary{font-size:10px;color:#92889b;padding:17px 0 8px}
+.collection-list{display:grid}
+.collection-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid #f4f0f4}
+.collection-item>div{min-width:0;display:grid;gap:5px}
+.collection-item b{font-size:11px;color:var(--ink)}
+.collection-item small{font-size:9px;color:#9c93a3;overflow-wrap:anywhere}
+.journal-title-input{margin:12px 0 0}
+.journal-archive{max-width:760px;margin:16px auto}
+.journal-archive h3{font-size:13px;margin:0 0 10px}
+.dark-mode{background:#171520;color:#eee9f4;--ink:#eee9f4;--muted:#aaa2b5;--line:#353041}
+.dark-mode .sidebar,.dark-mode .topbar,.dark-mode .panel,.dark-mode .journal-paper,.dark-mode .goal-card,.dark-mode .habit-card{background:#242130;border-color:#393448;color:#eee9f4}
+.dark-mode .profile,.dark-mode .task-line,.dark-mode .habit-line,.dark-mode .task-row,.dark-mode .collection-item{border-color:#393448}
+.dark-mode .profile{background:#2c2638}
+.dark-mode .nav-item{color:#b6adc2}
+.dark-mode .nav-item.active{background:#39304c;color:#d7c5f5}
+.dark-mode .welcome-row h1,.dark-mode .page-head h1,.dark-mode .panel-title h3,.dark-mode .goal-card h3,.dark-mode .journal-paper h2,.dark-mode .collection-item b{color:#eee9f4}
+.dark-mode .add-form input,.dark-mode .collection-form input,.dark-mode .collection-form textarea,.dark-mode .journal-title-input,.dark-mode .budget-input input{background:#302b3d;border-color:#494157;color:#f5f0fa}
+.dark-mode .theme-toggle{background:#302b3d;border-color:#494157;color:#f1d58a}
+.dark-mode .journal-paper textarea{background:repeating-linear-gradient(#242130,#242130 37px,#393448 38px);color:#eee9f4}
+.dark-mode .date-pill{background:#393044;color:#e0c6a0}
+@media(max-width:650px){.collection-form{grid-template-columns:1fr}}
+/* Planner expansion */
+.theme-toggle{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:11px;color:#8d70bd;display:grid;place-items:center}
+.collection-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.collection-form label{display:grid;gap:6px;font-size:10px;color:#82788d}.collection-form input,.collection-form textarea,.journal-title-input{width:100%;min-width:0;border:1px solid #eee7f0;background:#fffdfd;border-radius:10px;padding:11px 12px;font:inherit;font-size:11px;color:var(--ink)}.collection-form textarea{min-height:44px;resize:vertical}.collection-summary{font-size:10px;color:#92889b;padding:17px 0 8px}.collection-list{display:grid}.collection-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid #f4f0f4}.collection-item>div{min-width:0;display:grid;gap:5px}.collection-item b{font-size:11px;color:var(--ink)}.collection-item small{font-size:9px;color:#9c93a3;overflow-wrap:anywhere}.journal-title-input{margin:12px 0 0}.journal-archive{max-width:760px;margin:16px auto}.journal-archive h3{font-size:13px;margin:0 0 10px}
+.dark-mode{background:#171520;color:#eee9f4;--ink:#eee9f4;--muted:#aaa2b5;--line:#353041}.dark-mode .sidebar,.dark-mode .topbar,.dark-mode .panel,.dark-mode .journal-paper,.dark-mode .goal-card,.dark-mode .habit-card{background:#242130;border-color:#393448;color:#eee9f4}.dark-mode .profile{background:#2c2638;border-color:#393448}.dark-mode .nav-item{color:#b6adc2}.dark-mode .nav-item.active{background:#39304c;color:#d7c5f5}.dark-mode .welcome-row h1,.dark-mode .page-head h1,.dark-mode .panel-title h3,.dark-mode .goal-card h3,.dark-mode .journal-paper h2,.dark-mode .collection-item b{color:#eee9f4}.dark-mode .add-form input,.dark-mode .collection-form input,.dark-mode .collection-form textarea,.dark-mode .journal-title-input,.dark-mode .budget-input input{background:#302b3d;border-color:#494157;color:#f5f0fa}.dark-mode .theme-toggle{background:#302b3d;border-color:#494157;color:#f1d58a}.dark-mode .journal-paper textarea{background:repeating-linear-gradient(#242130,#242130 37px,#393448 38px);color:#eee9f4}.dark-mode .date-pill{background:#393044;color:#e0c6a0}
+@media(max-width:650px){.collection-form{grid-template-columns:1fr}}
