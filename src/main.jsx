@@ -1,3 +1,4 @@
+import LifeTracker, {HabitTracker, habitDone, notifyDue} from "./LifeTracker";
 import React, { useEffect, useState } from "react";
 import TasksPlanner, {dateKey, taskInPeriod, taskDone, togglePlannerTask} from "./TasksPlanner";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -19,7 +20,7 @@ const initialHabits = [
 const nav = [
   ["الرئيسية", LayoutDashboard, "home"], ["المهام", ListChecks, "tasks"],
   ["التقويم", CalendarDays, "calendar"], ["أهدافي", Target, "goals"],
-  ["عاداتي", Heart, "habits"], ["ميزانيتي", Wallet, "budget"],
+  ["عاداتي", Heart, "habits"], ["متابعتي", Sparkles, "tracking"], ["التذكيرات", Cloud, "reminders"], ["ميزانيتي", Wallet, "budget"],
   ["يومياتي", BookHeart, "journal"], ["إنجازاتي", Star, "achievements"], ["مشترياتي", Wallet, "purchases"], ["التزاماتي المالية", Wallet, "finance"]
 ];
 const today = new Intl.DateTimeFormat("ar-SA", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
@@ -70,7 +71,7 @@ function App() {
         if (snap.exists()) {
           const data = snap.data();
           if (Array.isArray(data.tasks)) setTasks(data.tasks);
-          if (Array.isArray(data.habits)) setHabits(data.habits);
+          if (Array.isArray(data.habits)) setHabits(data.habits.map(h=>({...h, history:h.history||{}})));
           if (Array.isArray(data.goals)) setGoals(data.goals);
           if (typeof data.journal === "string") setJournal(data.journal);
           if (data.income !== undefined) setIncome(String(data.income));
@@ -107,6 +108,7 @@ function App() {
   const progress = todayTasks.length ? Math.round(doneTasks / todayTasks.length * 100) : 0;
   const pageTitle = nav.find(n => n[2] === page)?.[0] || "الرئيسية";
   useEffect(() => { localStorage.setItem("planner-dark", darkMode ? "1" : "0"); }, [darkMode]);
+  useEffect(()=>{if(!user||!dataReady)return;const run=()=>notifyDue(plannerData.reminders||[],setPlannerData);run();const id=window.setInterval(run,30000);return()=>window.clearInterval(id)},[user,dataReady,plannerData.reminders]);
   const updateList = (key, value) => setPlannerData(prev => ({ ...prev, [key]: value }));
 
   async function submitAuth(e) {
@@ -147,7 +149,8 @@ function App() {
         {page==="tasks" && <TasksPlanner tasks={tasks} setTasks={setTasks} selectedDate={taskDate} setSelectedDate={setTaskDate}/>}
         {page==="calendar" && <CalendarEvents events={plannerData.events} tasks={tasks} onChange={v=>updateList("events",v)} onTasksChange={setTasks} onOpenTasks={d=>{setTaskDate(d);setPage("tasks");}}/> }
         {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
-        {page==="habits" && <Habits habits={habits} setHabits={setHabits}/>}
+        {page==="habits" && <HabitTracker habits={habits} setHabits={setHabits}/>}
+        {(page==="tracking"||page==="reminders") && <LifeTracker mode={page} data={plannerData} setData={setPlannerData}/>}
         {page==="budget" && <Budget income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses}/>}
         {page==="journal" && <Journal journal={journal} setJournal={setJournal} entries={plannerData.journalEntries} updateEntries={v=>updateList("journalEntries",v)} title={journalTitle} setTitle={setJournalTitle} draft={journalDraft} setDraft={setJournalDraft}/>}
         {page==="achievements" && <Achievements items={plannerData.achievements} onChange={v=>updateList("achievements",v)} categories={achievementCategories} setCategories={setAchievementCategories}/> }
@@ -166,12 +169,12 @@ function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,soc
 }
 function PageHead({eyebrow,title,sub,icon:Icon=Sparkles}){return <div className="page-head"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></div><div className="head-icon"><Icon size={27}/></div></div>}
 function Home({today,tasks,habits,goals,progress,setPage}) {
- const done=habits.filter(h=>h.done).length;
+ const done=habits.filter(h=>habitDone(h)).length;
  return <><div className="welcome-row"><div><span className="eyebrow">الثلاثاء؟ لا، يوم جديد وفرصة جديدة ✨</span><h1>أهلًا بكِ في مساحتك <span>♡</span></h1><p>{today} · خذي يومك خطوة بخطوة.</p></div><div className="welcome-sticker">🌈</div></div>
  <section className="hero-banner"><div className="hero-deco">✿</div><div><span>YOUR YEAR, YOUR WAY</span><h2>2027.. اكتبيها<br/>بطريقتك الجميلة.</h2><p>ما تحتاجين تكونين مثالية، بس استمري.</p></div><div className="hero-sun">☀️</div></section>
  <div className="stats-grid"><Stat color="pink" icon={ListChecks} label="المهام المكتملة" value={`${tasks.filter(t=>taskDone(t,dateKey())).length}/${tasks.length}`} note="خطوة وراء خطوة"/><Stat color="purple" icon={Target} label="أهدافك" value={goals.length} note="أحلام قابلة للتحقيق"/><Stat color="mint" icon={Heart} label="عادات اليوم" value={`${done}/${habits.length}`} note="اهتمي بنفسك"/><Stat color="yellow" icon={Star} label="إنجاز اليوم" value={`${progress}%`} note="أنتِ تتقدمين!"/> </div>
  <div className="home-grid"><section className="panel"><div className="panel-title"><div><h3>قائمة اليوم</h3><small>ابدئي بالأهم، والباقي يجي ✨</small></div><button className="text-link" onClick={()=>setPage("tasks")}>كل المهام <ChevronLeft size={15}/></button></div><div className="task-list">{tasks.slice(0,4).map(t=><div className="task-line" key={t.id}><span className={taskDone(t,dateKey())?"task-check checked":"task-check"}>{taskDone(t,dateKey())&&<Check size={13}/>}</span><span className={taskDone(t,dateKey())?"done-text":""}>{t.text}</span></div>)}</div><div className="progress-foot"><div className="progress-track"><i style={{width:`${progress}%`}}/></div><b>{progress}%</b></div></section>
- <section className="panel habit-panel"><div className="panel-title"><div><h3>عادات صغيرة، فرق كبير</h3><small>تشيكي على عاداتك اليوم</small></div><button className="round-link" onClick={()=>setPage("habits")}><ChevronLeft size={17}/></button></div>{habits.slice(0,4).map(h=><div className="habit-line" key={h.id}><span>{h.emoji}</span><b>{h.name}</b><i className={h.done?"habit-tick on":"habit-tick"}>{h.done&&<Check size={13}/>}</i></div>)}</section></div>
+ <section className="panel habit-panel"><div className="panel-title"><div><h3>عادات صغيرة، فرق كبير</h3><small>تشيكي على عاداتك اليوم</small></div><button className="round-link" onClick={()=>setPage("habits")}><ChevronLeft size={17}/></button></div>{habits.slice(0,4).map(h=><div className="habit-line" key={h.id}><span>{h.emoji}</span><b>{h.name}</b><i className={habitDone(h)?"habit-tick on":"habit-tick"}>{habitDone(h)&&<Check size={13}/>}</i></div>)}</section></div>
  <div className="quote-card"><span>“</span><p>لا تستهيني بالخطوات الصغيرة، فهي تصنع المسافات الكبيرة.</p><small>تذكير لطيف لكِ اليوم ♡</small><Flower2/></div></>
 }
 function Stat({color,icon:Icon,label,value,note}){return <div className={`stat-card ${color}`}><div className="stat-top"><span>{label}</span><Icon size={19}/></div><strong>{value}</strong><small>{note}</small></div>}
@@ -184,7 +187,7 @@ function Habits({habits,setHabits}) {
  const add=e=>{e.preventDefault();if(!name.trim())return;setHabits([...habits,{id:Date.now(),name:name.trim(),emoji,days,done:false,createdAt:new Date().toISOString()}]);setName("");setEmoji("🌱");setDays(["كل الأيام"]);};
  return <><PageHead eyebrow="اعتني بنفسك" title="عاداتك الجميلة" sub="ابني روتينك بطريقتك، وأضيفي العادات التي تناسب حياتك." icon={Heart}/>
  <section className="panel habit-create"><h3>🌷 أضيفي عادة جديدة</h3><form className="habit-add-form" onSubmit={add}><input className="emoji-input" value={emoji} onChange={e=>setEmoji(e.target.value)} maxLength="4" aria-label="رمز العادة"/><input placeholder="مثلاً: المشي 20 دقيقة" value={name} onChange={e=>setName(e.target.value)} required/><button className="primary"><Plus size={16}/> إضافة عادة</button></form><div className="days-picker"><span>أيام التكرار:</span>{["كل الأيام",...week].map(d=><button type="button" key={d} className={days.includes(d)?"chosen":""} onClick={()=>setDays(d==="كل الأيام"?["كل الأيام"]:days.includes(d)?days.filter(x=>x!==d):[...days.filter(x=>x!=="كل الأيام"),d])}>{d}</button>)}</div></section>
- <div className="habit-grid">{habits.map(h=><article className={`habit-card ${h.done?"habit-done":""}`} key={h.id}><button className="habit-main" onClick={()=>setHabits(habits.map(x=>x.id===h.id?{...x,done:!x.done}:x))}><span>{h.emoji}</span><b>{h.name}</b><small>{h.done?"أنجزتِها اليوم، أحسنتِ!":"اضغطي عند الإنجاز"}</small><i>{h.done?<Check/>:<Plus/>}</i></button><div className="habit-card-foot"><small>{(h.days||["كل الأيام"]).join(" · ")}</small><button className="delete-btn" aria-label="حذف العادة" onClick={()=>setHabits(habits.filter(x=>x.id!==h.id))}><Trash2 size={15}/></button></div></article>)}</div></>;
+ <div className="habit-grid">{habits.map(h=><article className={`habit-card ${habitDone(h)?"habit-done":""}`} key={h.id}><button className="habit-main" onClick={()=>setHabits(habits.map(x=>x.id===h.id?{...x,history:{...(x.history||{}),[dateKey()]:!habitDone(x)}}:x))}><span>{h.emoji}</span><b>{h.name}</b><small>{habitDone(h)?"أنجزتِها اليوم، أحسنتِ!":"اضغطي عند الإنجاز"}</small><i>{habitDone(h)?<Check/>:<Plus/>}</i></button><div className="habit-card-foot"><small>{(h.days||["كل الأيام"]).join(" · ")}</small><button className="delete-btn" aria-label="حذف العادة" onClick={()=>{if(window.confirm("حذف العادة؟"))setHabits(habits.filter(x=>x.id!==h.id));}}><Trash2 size={15}/></button></div></article>)}</div></>;
 }
 function Budget({income,setIncome,expenses,setExpenses}){const balance=Number(income||0)-Number(expenses||0);return <><PageHead eyebrow="فلوسك بوعي" title="ميزانيتي" sub="تابعي دخلك ومصروفاتك وخلي أهدافك المالية واضحة." icon={Wallet}/><div className="budget-summary"><div><span>المتبقي</span><strong>{balance.toLocaleString("ar-SA")} ر.س</strong><small>هذا ملخص تجريبي قابل للتعديل</small></div><div className="budget-spark">💸</div></div><div className="budget-grid"><label className="panel budget-input"><span>💚 الدخل الشهري (ر.س)</span><input type="number" value={income} onChange={e=>setIncome(e.target.value)}/></label><label className="panel budget-input"><span>🧡 المصروفات (ر.س)</span><input type="number" value={expenses} onChange={e=>setExpenses(e.target.value)}/></label></div></>}
 
