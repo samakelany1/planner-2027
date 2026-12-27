@@ -20,7 +20,7 @@ const initialHabits = [
 const nav = [
   ["الرئيسية", LayoutDashboard, "home"], ["المهام", ListChecks, "tasks"],
   ["التقويم", CalendarDays, "calendar"], ["أهدافي", Target, "goals"],
-  ["عاداتي", Heart, "habits"], ["متابعتي", Sparkles, "tracking"], ["التذكيرات", Cloud, "reminders"], ["ميزانيتي", Wallet, "budget"],
+  ["عاداتي", Heart, "habits"], ["العبادات", Sparkles, "worship"], ["الدورة الشهرية", Heart, "cycle"], ["التذكيرات", Cloud, "reminders"], ["ميزانيتي", Wallet, "budget"],
   ["يومياتي", BookHeart, "journal"], ["إنجازاتي", Star, "achievements"], ["مشترياتي", Wallet, "purchases"], ["التزاماتي المالية", Wallet, "finance"]
 ];
 const today = new Intl.DateTimeFormat("ar-SA", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
@@ -150,7 +150,7 @@ function App() {
         {page==="calendar" && <CalendarEvents events={plannerData.events} tasks={tasks} onChange={v=>updateList("events",v)} onTasksChange={setTasks} onOpenTasks={d=>{setTaskDate(d);setPage("tasks");}}/> }
         {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
         {page==="habits" && <HabitTracker habits={habits} setHabits={setHabits}/>}
-        {(page==="tracking"||page==="reminders") && <LifeTracker mode={page} data={plannerData} setData={setPlannerData}/>}
+        {(["tracking","worship","cycle","reminders"].includes(page)) && <LifeTracker mode={page} data={plannerData} setData={setPlannerData}/>}
         {page==="budget" && <Budget income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses}/>}
         {page==="journal" && <Journal journal={journal} setJournal={setJournal} entries={plannerData.journalEntries} updateEntries={v=>updateList("journalEntries",v)} title={journalTitle} setTitle={setJournalTitle} draft={journalDraft} setDraft={setJournalDraft}/>}
         {page==="achievements" && <Achievements items={plannerData.achievements} onChange={v=>updateList("achievements",v)} categories={achievementCategories} setCategories={setAchievementCategories}/> }
