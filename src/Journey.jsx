@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import './journey.css';
 
 export const mergeJourney = (a = {}, b = {}) => {
@@ -24,24 +24,49 @@ function pointAt(t) {
 const path = 'M35 225 C130 225 75 160 175 160 S280 95 330 95 S370 40 405 40';
 const stages = ['البداية','خطوات أولى','نمو','ثقة','استمرار','إصرار','توازن','إنجاز','تطور','تميّز','قرب الوصول','خطوات أخيرة','الوصول'];
 
-export default function Journey({points=0, todayPoints=0}) {
+const destinations = [
+ ['tasks','📋','مهامي'],['calendar','📅','التقويم'],['goals','🎯','أهدافي'],['habits','💗','عاداتي'],
+ ['worship','✨','عباداتي'],['cycle','🌷','الدورة الشهرية'],['reminders','☁️','تذكيراتي'],['budget','💰','ميزانيتي'],
+ ['journal','📔','يومياتي'],['achievements','🏆','إنجازاتي'],['purchases','🛍️','مشترياتي'],['finance','💳','التزاماتي']
+];
+export default function Journey({points=0, todayPoints=0, onNavigate}) {
+  const section = useRef(null);
+  const [scroll, setScroll] = useState(0);
+  useEffect(() => {
+    let frame;
+    const update = () => {
+      if (!section.current) return;
+      const rect = section.current.getBoundingClientRect();
+      const distance = Math.max(1, rect.height - section.current.firstElementChild.offsetHeight);
+      const value = Math.max(0, Math.min(1, -rect.top / distance));
+      setScroll(old => Math.abs(old-value) > .004 ? value : old);
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame=requestAnimationFrame(update); };
+    update(); window.addEventListener('scroll',schedule,{passive:true}); window.addEventListener('resize',schedule);
+    return () => {window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame);};
+  }, []);
+
   const capped = Math.min(Math.max(points,0),1200);
   const stage = Math.floor(capped/100);
   const [x,y] = pointAt(capped/1200);
   const percent = Math.round(capped/12);
   const next = Math.min((stage+1)*100,1200);
-  return <section className="journey-card" dir="rtl" aria-label="رحلتي في 2027">
+  return <section ref={section} className="journey-experience" style={{'--journey-scroll':scroll}} dir="rtl" aria-label="رحلتي في 2027">
+  <div className="journey-stage">
+  <div className="journey-world">
+  <div className="journey-card">
     <div className="journey-heading"><div><small>رحلتي في 2027 ✨</small><h2>كل خطوة تصنع فرقًا</h2><p>{stage===12?'وصلتِ لنهاية الرحلة! احتفلي بكل إنجاز 🎉':stage===0?'كل إنجاز يقربك من حلمك. ابدئي بخطوة!':`المحطة ${stage} من 12 · ${stages[stage]}`}</p></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
     <svg className="journey-scene" viewBox="0 0 440 255" role="img" aria-label={`الشخصية تقدمت ${percent}% من الطريق`}>
       <defs><linearGradient id="journeySky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e7e1fa"/><stop offset="1" stopColor="#fff1e5"/></linearGradient><linearGradient id="journeyLand" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#c9dfcf"/><stop offset="1" stopColor="#a9cbb5"/></linearGradient></defs>
       <rect width="440" height="255" rx="18" fill="url(#journeySky)"/>
-      <circle cx="355" cy="45" r="25" fill="#ffe8a9"/><path d="M0 146 L75 68 L115 112 L180 37 L270 145 L340 62 L440 151 V255 H0Z" fill="#d5c9e9"/><path d="M0 166 Q100 119 200 158 T440 145 V255 H0Z" fill="url(#journeyLand)"/>
+      <circle cx="355" cy="45" r="25" fill="#ffe8a9"/>
+      <g fill="#fff" opacity=".8" className="journey-clouds"><path d="M45 45q0-12 14-12 5-16 22-8 12-4 17 9 16 0 14 11Z"/><path d="M230 25q0-9 10-9 5-12 17-6 9-3 13 7 12 0 11 8Z"/></g><path d="M0 146 L75 68 L115 112 L180 37 L270 145 L340 62 L440 151 V255 H0Z" fill="#d5c9e9"/><path d="M0 166 Q100 119 200 158 T440 145 V255 H0Z" fill="url(#journeyLand)"/>
       <path d={path} fill="none" stroke="#f9f4e9" strokeWidth="18" strokeLinecap="round"/>
       <path d={path} fill="none" stroke="#b39ad9" strokeWidth="4" strokeLinecap="round" pathLength="100" strokeDasharray={`${capped/12} 100`}/>
       {Array.from({length:13},(_,i)=>{const [px,py]=pointAt(i/12);return <circle key={i} cx={px} cy={py} r={i===12?7:4} fill={i<=stage?'#9677c5':'#fff'} stroke="#9677c5" strokeWidth="2"/>;})}
       {[ [18,188],[72,115],[143,206],[210,115],[245,190],[315,151],[382,119],[420,186] ].map(([fx,fy],i)=><g key={i} transform={`translate(${fx} ${fy})`}><path d="M0 5V-5" stroke="#69997b" strokeWidth="1.5"/><circle cy="-6" r="3.5" fill={i%2?'#f4b9d0':'#fff6f7'}/><circle cy="-6" r="1.2" fill="#e9a8b9"/></g>)}
       <g transform="translate(405 40)"><path d="M0 0V-29" stroke="#9274b9" strokeWidth="2"/><path d="M1 -29h18l-5 6 5 6H1Z" fill="#f4b8ce"/></g>
-      <g className="journey-girl" transform={`translate(${x} ${y-5})`}>
+      <g transform={`translate(${x} ${y-5})`}><g className="journey-girl">
         <ellipse cy="5" rx="12" ry="4" fill="#789a82" opacity=".4"/>
         <path d="M-8 -26 Q-12 -43 0 -45 Q13 -44 9 -25 L8 -13 H-9Z" fill="#624b53"/>
         <circle cx="0" cy="-36" r="7" fill="#efbd9f"/>
@@ -53,9 +78,17 @@ export default function Journey({points=0, todayPoints=0}) {
         <path d="M-7 -24 L-12 -16 M7 -24 L12 -17" stroke="#efbd9f" strokeWidth="2" strokeLinecap="round"/>
         <path d="M-10 -23 Q-15 -29 -10 -34" fill="none" stroke="#fff" strokeWidth="1.5" strokeDasharray="2 3"/>
       </g>
+      </g>
       {stage===12&&<g fill="#f6b8d0"><path d="M380 25l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M420 75l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>}
     </svg>
     <div className="journey-progress"><div><b>تقدم الرحلة</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{points.toLocaleString('ar-SA')} نقطة</span><span>{stage===12?'اكتملت الرحلة':`المحطة القادمة: ${next.toLocaleString('ar-SA')}`}</span></div></div>
-    <details className="journey-rules"><summary>كيف أجمع النقاط؟</summary><p>الدخول اليومي 5 · كل مهمة 10 · كل عادة 10 · كل المهام اليومية 20 · محطات الأهداف 10، وإكمال الهدف 30 · تسجيل إنجاز 30.</p><p>النقاط تُحتسب مرة واحدة، وما تنقص لو تراجعتِ أو غبتي.</p></details>
+    </div>
+    <div className="journey-destinations" style={{opacity:Math.max(0,(scroll-.32)/.48),transform:`translateY(${(1-Math.min(1,Math.max(0,(scroll-.32)/.48)))*45}px)`,pointerEvents:scroll>.48?'auto':'none'}} aria-hidden={scroll<.48}>
+      <h2>مساحتك، بطريقتك ✨</h2><p>كل شيء تحتاجينه لرحلتك في مكان واحد</p>
+      <div className="journey-links">{destinations.map(([key,emoji,label],i)=><button key={key} tabIndex={scroll>.48?0:-1} onClick={()=>onNavigate?.(key)} style={{transitionDelay:`${i*25}ms`}}><span>{emoji}</span><b>{label}</b></button>)}</div>
+    </div>
+    <div className="journey-scroll-hint" style={{opacity:Math.max(0,1-scroll*4)}}>اسحبي للأسفل لاستكشاف مساحتك ↓</div>
+  </div>
+  <details className="journey-rules"><summary>كيف أجمع النقاط؟</summary><p>الدخول اليومي 5 · كل مهمة 10 · كل عادة 10 · كل المهام اليومية 20 · محطات الأهداف 10، وإكمال الهدف 30 · تسجيل إنجاز 30.</p><p>النقاط تُحتسب مرة واحدة، وما تنقص لو تراجعتِ أو غبتي.</p></details>
   </section>;
 }

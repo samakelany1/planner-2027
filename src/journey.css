@@ -1,1 +1,32 @@
 .journey-card{background:#fff;border:1px solid #eee5f4;border-radius:24px;padding:20px;margin:0 0 22px;box-shadow:0 8px 25px #8f72b40b;color:#40374e}.journey-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.journey-heading small{color:#a184c6;font-weight:700}.journey-heading h2{font-size:1.25rem;margin:6px 0}.journey-heading p{font-size:.78rem;color:#91869c;margin:0 0 14px}.journey-today{background:#f2ebfb;border-radius:14px;padding:10px 13px;text-align:center;white-space:nowrap;color:#8c6bb9}.journey-today b,.journey-today span{display:block}.journey-today b{font-size:1.15rem}.journey-today span{font-size:.65rem}.journey-scene{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:16px}.journey-girl{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.journey-progress{margin-top:16px}.journey-progress>div:not(.journey-bar){display:flex;justify-content:space-between;gap:8px;font-size:.75rem}.journey-progress>div:last-child{color:#91869c}.journey-bar{height:8px;background:#eee8f4;border-radius:10px;margin:9px 0;overflow:hidden}.journey-bar i{display:block;height:100%;background:#a68bd0;border-radius:10px;transition:width .8s}.journey-rules{margin-top:13px;font-size:.72rem;color:#91869c}.journey-rules summary{cursor:pointer;color:#9677c5}.journey-rules p{line-height:1.8}.dark-mode .journey-card{background:#282337;border-color:#413650;color:#f3edf9}.dark-mode .journey-heading p,.dark-mode .journey-progress>div:last-child{color:#b7abc4}.dark-mode .journey-today{background:#3e3153;color:#d6bff6}.dark-mode .journey-bar{background:#433753}@media(max-width:480px){.journey-card{padding:14px;border-radius:19px}.journey-heading h2{font-size:1.05rem}.journey-scene{max-height:none}.journey-today{padding:8px}.journey-heading p{font-size:.7rem}}@media(prefers-reduced-motion:reduce){.journey-girl,.journey-bar i{transition:none}}
+
+.journey-experience{height:155vh;position:relative;margin:-34px -4.95% 26px}
+.journey-stage{height:100vh;position:sticky;top:0;overflow:hidden;border-radius:0 0 32px 32px;background:linear-gradient(#e7e1fa,#fff1e5 70%,#c9dfcf);isolation:isolate}
+.journey-world{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scale(calc(1 - var(--journey-scroll)*.49)) translateY(calc(var(--journey-scroll)*-31vh));transform-origin:50% 50%;will-change:transform;pointer-events:none}
+.journey-card{width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.journey-scene{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;z-index:-1}
+.journey-heading{position:absolute;top:8%;right:5%;left:5%;z-index:2;text-shadow:0 1px 12px #fff;opacity:calc(1 - var(--journey-scroll)*.75)}
+.journey-heading h2{font-size:clamp(24px,4vw,54px);margin:10px 0}
+.journey-heading p{font-size:clamp(12px,1.5vw,18px)}
+.journey-heading small{font-size:15px}
+.journey-today{text-shadow:none}
+.journey-progress{position:absolute;bottom:7%;right:6%;left:6%;margin:0;padding:12px 18px;border-radius:18px;background:#ffffffd9;backdrop-filter:blur(8px);opacity:calc(1 - var(--journey-scroll)*.6)}
+.journey-rules{position:absolute;bottom:2%;right:6%;margin:0;z-index:4;font-size:11px;opacity:calc(1 - var(--journey-scroll)*.6)}
+.journey-rules[open]{background:#fff;padding:12px;border-radius:12px;opacity:1}
+.journey-scroll-hint{position:absolute;bottom:1%;left:6%;font-size:12px;color:#8064a9;animation:journey-hint 2s infinite}
+@keyframes journey-hint{50%{transform:translateY(5px)}}
+.journey-clouds{animation:journey-clouds 12s ease-in-out infinite alternate}
+@keyframes journey-clouds{to{transform:translateX(12px)}}
+.journey-girl{transition:none;animation:journey-bob 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes journey-bob{50%{transform:translateY(-2px)}}
+.journey-destinations{position:absolute;top:54%;left:5%;right:5%;text-align:center;transition:opacity .1s;z-index:3}
+.journey-destinations h2{font-size:clamp(18px,2.4vw,32px);margin:0;color:#5c4779}
+.journey-destinations p{font-size:12px;color:#89769a;margin:6px 0 18px}
+.journey-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:950px;margin:auto}
+.journey-links button{border:1px solid #ffffffb0;border-radius:20px;background:#ffffffd9;color:#73598f;min-height:85px;padding:10px 4px;display:grid;place-items:center;gap:6px;box-shadow:0 8px 20px #755b9b18;transition:transform .2s,box-shadow .2s,background .2s}
+.journey-links button span{font-size:27px;transition:transform .2s}.journey-links button b{font-size:12px}
+.journey-links button:hover,.journey-links button:focus-visible{transform:translateY(-8px) scale(1.04);background:#fff;box-shadow:0 14px 30px #755b9b40;outline:2px solid #a68bd0}
+.journey-links button:hover span{transform:rotate(-10deg) scale(1.2)}
+.dark-mode .journey-stage{background:#30273f}.dark-mode .journey-progress,.dark-mode .journey-links button{background:#322943e8;color:#eee5fa}.dark-mode .journey-destinations h2{color:#eee5fa}
+@media(max-width:700px){.journey-experience{height:160vh;margin:-34px -4.95% 22px}.journey-stage{border-radius:0 0 22px 22px}.journey-scene{object-fit:contain}.journey-world{transform:scale(calc(1 - var(--journey-scroll)*.35)) translateY(calc(var(--journey-scroll)*-35vh))}.journey-heading{top:10%}.journey-heading small{font-size:11px}.journey-progress{bottom:8%;padding:9px 12px}.journey-destinations{top:48%;left:4%;right:4%}.journey-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.journey-links button{min-height:70px;border-radius:14px}.journey-links button span{font-size:22px}.journey-links button b{font-size:10px}.journey-destinations p{margin-bottom:12px}.journey-scroll-hint{bottom:2%}}
+@media(prefers-reduced-motion:reduce){.journey-experience{height:auto}.journey-stage{position:relative;height:850px}.journey-world{height:400px;transform:none}.journey-destinations{top:48%;opacity:1!important;transform:none!important;pointer-events:auto!important}.journey-scroll-hint{display:none}.journey-girl,.journey-clouds{animation:none}}
