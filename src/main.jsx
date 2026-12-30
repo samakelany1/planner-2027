@@ -76,7 +76,7 @@ function App() {
           if (typeof data.journal === "string") setJournal(data.journal);
           if (data.income !== undefined) setIncome(String(data.income));
           if (data.expenses !== undefined) setExpenses(String(data.expenses));
-          setPlannerData({ events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
+          setPlannerData({ religious: data.religious || {}, cycles: Array.isArray(data.cycles) ? data.cycles : [], reminders: Array.isArray(data.reminders) ? data.reminders : [], events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
           if (Array.isArray(data.achievementCategories) && data.achievementCategories.length) setAchievementCategories(data.achievementCategories);
         }
         setDataReady(true);
@@ -94,7 +94,7 @@ function App() {
     const ref = doc(db, "users", user.uid, "planner", "current");
     const timer = window.setTimeout(async () => {
       try {
-        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, achievementCategories, ...plannerData, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, achievementCategories, events: plannerData.events || [], journalEntries: plannerData.journalEntries || [], achievements: plannerData.achievements || [], purchases: plannerData.purchases || [], obligations: plannerData.obligations || [], debts: plannerData.debts || [], cycles: plannerData.cycles || [], reminders: plannerData.reminders || [], updatedAt: serverTimestamp() }, { merge: true });
         setDataError("");
       } catch (err) {
         setDataError("لم نتمكن من حفظ التغييرات. تحققي من اتصالك بالإنترنت.");
@@ -102,6 +102,18 @@ function App() {
     }, 500);
     return () => window.clearTimeout(timer);
   }, [user?.uid, dataReady, tasks, habits, goals, journal, income, expenses, plannerData, achievementCategories]);
+
+  // Save each worship checkbox immediately, independently of the debounced planner save.
+  async function saveReligiousEntry(day, item, value) {
+    if (!user?.uid || !db || !dataReady) return;
+    setPlannerData(prev => ({ ...prev, religious: { ...(prev.religious || {}), [day]: { ...(prev.religious?.[day] || {}), [item]: value } } }));
+    try {
+      await setDoc(doc(db, "users", user.uid, "planner", "current"), { religious: { [day]: { [item]: value } }, updatedAt: serverTimestamp() }, { merge: true });
+    } catch (err) {
+      console.error("Worship save failed", err);
+      setDataError("تعذر حفظ تسجيل العبادة. تحققي من اتصالك ثم أعيدي المحاولة.");
+    }
+  }
 
   const todayTasks = tasks.filter(t => taskInPeriod(t,"daily",dateKey()));
   const doneTasks = todayTasks.filter(t => taskDone(t,dateKey())).length;
@@ -150,7 +162,7 @@ function App() {
         {page==="calendar" && <CalendarEvents events={plannerData.events} tasks={tasks} onChange={v=>updateList("events",v)} onTasksChange={setTasks} onOpenTasks={d=>{setTaskDate(d);setPage("tasks");}}/> }
         {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
         {page==="habits" && <HabitTracker habits={habits} setHabits={setHabits}/>}
-        {(["tracking","worship","cycle","reminders"].includes(page)) && <LifeTracker mode={page} data={plannerData} setData={setPlannerData}/>}
+        {(["tracking","worship","cycle","reminders"].includes(page)) && <LifeTracker mode={page} data={plannerData} setData={setPlannerData} onReligiousChange={saveReligiousEntry}/>}
         {page==="budget" && <Budget income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses}/>}
         {page==="journal" && <Journal journal={journal} setJournal={setJournal} entries={plannerData.journalEntries} updateEntries={v=>updateList("journalEntries",v)} title={journalTitle} setTitle={setJournalTitle} draft={journalDraft} setDraft={setJournalDraft}/>}
         {page==="achievements" && <Achievements items={plannerData.achievements} onChange={v=>updateList("achievements",v)} categories={achievementCategories} setCategories={setAchievementCategories}/> }
