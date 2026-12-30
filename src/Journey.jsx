@@ -29,33 +29,44 @@ const destinations = [
  ['worship','✨','عباداتي'],['cycle','🌷','الدورة الشهرية'],['reminders','☁️','تذكيراتي'],['budget','💰','ميزانيتي'],
  ['journal','📔','يومياتي'],['achievements','🏆','إنجازاتي'],['purchases','🛍️','مشترياتي'],['finance','💳','التزاماتي']
 ];
-export default function Journey({points=0, todayPoints=0, onNavigate}) {
-  const section = useRef(null);
-  const [scroll, setScroll] = useState(0);
-  useEffect(() => {
+function previousDay(day) {
+  const d = new Date(day + 'T12:00:00');
+  d.setDate(d.getDate()-1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+export function journeyStreak(journey, day) {
+  let cursor=day, count=0;
+  const done=d=>Object.prototype.hasOwnProperty.call(journey[d] || {},'day_complete');
+  if (!done(cursor)) cursor=previousDay(cursor);
+  while(done(cursor)){count++;cursor=previousDay(cursor);}
+  return count;
+}
+export default function Journey({points=0,todayPoints=0,onNavigate,journey={},day}) {
+  const section=useRef(null);
+  const [scroll,setScroll]=useState(0);
+  useEffect(()=>{
     let frame;
-    const update = () => {
-      if (!section.current) return;
-      const rect = section.current.getBoundingClientRect();
-      const distance = Math.max(1, rect.height - section.current.firstElementChild.offsetHeight);
-      const value = Math.max(0, Math.min(1, -rect.top / distance));
-      setScroll(old => Math.abs(old-value) > .004 ? value : old);
-    };
-    const schedule = () => { cancelAnimationFrame(frame); frame=requestAnimationFrame(update); };
-    update(); window.addEventListener('scroll',schedule,{passive:true}); window.addEventListener('resize',schedule);
-    return () => {window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame);};
-  }, []);
-
-  const capped = Math.min(Math.max(points,0),1200);
-  const stage = Math.floor(capped/100);
-  const [x,y] = pointAt(capped/1200);
-  const percent = Math.round(capped/12);
-  const next = Math.min((stage+1)*100,1200);
+    const update=()=>{if(!section.current)return;const r=section.current.getBoundingClientRect();const d=Math.max(1,r.height-section.current.firstElementChild.offsetHeight);const v=Math.max(0,Math.min(1,-r.top/d));setScroll(old=>Math.abs(old-v)>.004?v:old);};
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
+    update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+    return()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame);};
+  },[]);
+  const rewards=journey[day] || {};
+  const complete=Object.prototype.hasOwnProperty.call(rewards,'day_complete');
+  const taskCount=Object.keys(rewards).filter(k=>k.startsWith('task_')).length;
+  const habitCount=Object.keys(rewards).filter(k=>k.startsWith('habit_')).length;
+  const goalCount=Object.keys(rewards).filter(k=>k.startsWith('goal_')||k.startsWith('achievement_')).length;
+  const capped=complete?1200:Math.min(1100,taskCount*180+habitCount*180+goalCount*120);
+  const stage=Math.floor(capped/100);
+  const [x,y]=pointAt(capped/1200);
+  const percent=Math.round(capped/12);
+  const next=Math.min((stage+1)*100,1200);
+  const streak=day?journeyStreak(journey,day):0;
   return <section ref={section} className="journey-experience" style={{'--journey-scroll':scroll}} dir="rtl" aria-label="رحلتي في 2027">
   <div className="journey-stage">
   <div className="journey-world">
   <div className="journey-card">
-    <div className="journey-heading"><div><small>رحلتي في 2027 ✨</small><h2>كل خطوة تصنع فرقًا</h2><p>{stage===12?'وصلتِ لنهاية الرحلة! احتفلي بكل إنجاز 🎉':stage===0?'كل إنجاز يقربك من حلمك. ابدئي بخطوة!':`المحطة ${stage} من 12 · ${stages[stage]}`}</p></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
+    <div className="journey-heading"><div><small>رحلتي اليومية ✨</small><h2>كل خطوة تصنع فرقًا</h2><p>{complete?'وصلتِ لنهاية طريق اليوم! 🎉':'أنجزي مهامك وعاداتك اليومية لتصلي للنهاية'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
     <svg className="journey-scene" viewBox="0 0 440 255" role="img" aria-label={`الشخصية تقدمت ${percent}% من الطريق`}>
       <defs><linearGradient id="journeySky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e7e1fa"/><stop offset="1" stopColor="#fff1e5"/></linearGradient><linearGradient id="journeyLand" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#c9dfcf"/><stop offset="1" stopColor="#a9cbb5"/></linearGradient></defs>
       <rect width="440" height="255" rx="18" fill="url(#journeySky)"/>
@@ -81,7 +92,7 @@ export default function Journey({points=0, todayPoints=0, onNavigate}) {
       </g>
       {stage===12&&<g fill="#f6b8d0"><path d="M380 25l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M420 75l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>}
     </svg>
-    <div className="journey-progress"><div><b>تقدم الرحلة</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{points.toLocaleString('ar-SA')} نقطة</span><span>{stage===12?'اكتملت الرحلة':`المحطة القادمة: ${next.toLocaleString('ar-SA')}`}</span></div></div>
+    <div className="journey-progress"><div><b>تقدم الرحلة</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{todayPoints.toLocaleString('ar-SA')} نقطة اليوم</span><span>{complete?'اكتمل طريق اليوم':'تقدم اليوم'}</span></div></div>
     </div>
     <div className="journey-destinations" style={{opacity:Math.max(0,(scroll-.32)/.48),transform:`translateY(${(1-Math.min(1,Math.max(0,(scroll-.32)/.48)))*45}px)`,pointerEvents:scroll>.48?'auto':'none'}} aria-hidden={scroll<.48}>
       <h2>مساحتك، بطريقتك ✨</h2><p>كل شيء تحتاجينه لرحلتك في مكان واحد</p>
@@ -89,7 +100,7 @@ export default function Journey({points=0, todayPoints=0, onNavigate}) {
     </div>
     <div className="journey-scroll-hint" style={{opacity:Math.max(0,1-scroll*4)}}>اسحبي للأسفل لاستكشاف مساحتك ↓</div>
   </div>
-  <details className="journey-rules"><summary>كيف أجمع النقاط؟</summary><p>الدخول اليومي 5 · كل مهمة 10 · كل عادة 10 · كل المهام اليومية 20 · محطات الأهداف 10، وإكمال الهدف 30 · تسجيل إنجاز 30.</p><p>النقاط تُحتسب مرة واحدة، وما تنقص لو تراجعتِ أو غبتي.</p></details>
+  
   </div>
   </section>;
 }
