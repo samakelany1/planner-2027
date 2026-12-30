@@ -90,5 +90,6 @@ export default function Journey({points=0, todayPoints=0, onNavigate}) {
     <div className="journey-scroll-hint" style={{opacity:Math.max(0,1-scroll*4)}}>اسحبي للأسفل لاستكشاف مساحتك ↓</div>
   </div>
   <details className="journey-rules"><summary>كيف أجمع النقاط؟</summary><p>الدخول اليومي 5 · كل مهمة 10 · كل عادة 10 · كل المهام اليومية 20 · محطات الأهداف 10، وإكمال الهدف 30 · تسجيل إنجاز 30.</p><p>النقاط تُحتسب مرة واحدة، وما تنقص لو تراجعتِ أو غبتي.</p></details>
+  </div>
   </section>;
 }
