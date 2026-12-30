@@ -1,7 +1,7 @@
 import LifeTracker, {HabitTracker, habitDone, notifyDue} from "./LifeTracker";
 import React, { useEffect, useState } from "react";
 import TasksPlanner, {dateKey, taskInPeriod, taskDone, togglePlannerTask} from "./TasksPlanner";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, CalendarDays, Target, Heart, Wallet, BookHeart, ListChecks,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { firebaseReady, db, watchAuth, registerEmail, loginEmail, loginGoogle, logout } from "./firebase";
 import "./style.css";
+import Journey, {mergeJourney, journeyPoints} from "./Journey";
 
 const initialHabits = [
   { id: 1, name: "شرب الماء", emoji: "💧", done: false },
@@ -32,6 +33,7 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [journey, setJourney] = useState({});
   const [dataReady, setDataReady] = useState(false);
   const [dataError, setDataError] = useState("");
   const [page, setPage] = useState("home");
@@ -52,7 +54,7 @@ function App() {
   const [journalDraft, setJournalDraft] = useState("");
   const [achievementCategories, setAchievementCategories] = useState([{id:"study",name:"الدراسة",emoji:"🎓",color:"pink"},{id:"work",name:"العمل",emoji:"💼",color:"purple"},{id:"home",name:"البيت",emoji:"🏡",color:"mint"},{id:"hobbies",name:"الهوايات",emoji:"🎨",color:"yellow"},{id:"personal",name:"إنجازات شخصية",emoji:"🌷",color:"blue"},{id:"other",name:"أخرى",emoji:"✨",color:"lavender"}]);
 
-  useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); setDataReady(false); setDataError(""); }), []);
+  useEffect(() => watchAuth(u => { setUser(u); setAuthChecked(true); setDataReady(false); setDataError(""); setJourney({}); }), []);
 
   // Load this user's planner from their private Firestore document.
   useEffect(() => {
@@ -70,6 +72,7 @@ function App() {
         if (!active) return;
         if (snap.exists()) {
           const data = snap.data();
+          setJourney(data.journey || {});
           if (Array.isArray(data.tasks)) setTasks(data.tasks);
           if (Array.isArray(data.habits)) setHabits(data.habits.map(h=>({...h, history:h.history||{}})));
           if (Array.isArray(data.goals)) setGoals(data.goals);
@@ -115,6 +118,38 @@ function App() {
     }
   }
 
+  // Listen for progress from other sessions; never replace already earned rewards.
+  useEffect(() => {
+    if (!user?.uid || !db || !dataReady) return;
+    return onSnapshot(doc(db, "users", user.uid, "planner", "current"), snap => {
+      if (snap.exists()) setJourney(old => mergeJourney(old, snap.data().journey || {}));
+    }, err => console.error("Journey sync failed", err));
+  }, [user?.uid, dataReady]);
+
+  // Deterministic reward keys prevent repeated visits, toggles and edits from earning twice.
+  useEffect(() => {
+    if (!user?.uid || !db || !dataReady) return;
+    const day = dateKey(), earned = { login: 5 };
+    tasks.forEach(t => {
+      const completed = t.repeat ? t.donePeriods?.[day] : t.completedAt;
+      if (completed && dateKey(new Date(completed)) === day) earned[`task_${t.id}`] = 10;
+    });
+    habits.forEach(h => { if (habitDone(h, day)) earned[`habit_${h.id}`] = 10; });
+    goals.forEach(g => [25,50,75,100].forEach(m => {
+      if (Number(g.progress) >= m) earned[`goal_${g.id}_${m}`] = m === 100 ? 30 : 10;
+    }));
+    const daily = tasks.filter(t => taskInPeriod(t, "daily", day));
+    if (daily.length && daily.every(t => taskDone(t, day))) earned.all_tasks = 20;
+    (plannerData.achievements || []).forEach(a => {
+      if (a.date && String(a.date).slice(0,10) === day) earned[`achievement_${a.id}`] = 30;
+    });
+    const missing = Object.fromEntries(Object.entries(earned).filter(([key]) => !journey[day]?.[key]));
+    if (!Object.keys(missing).length) return;
+    setJourney(old => mergeJourney(old, { [day]: missing }));
+    setDoc(doc(db, "users", user.uid, "planner", "current"), { journey: { [day]: missing } }, { merge: true })
+      .catch(err => { console.error("Journey save failed", err); setDataError("تعذر حفظ نقاط الرحلة. تحققي من الاتصال."); });
+  }, [user?.uid, dataReady, tasks, habits, goals, plannerData.achievements, journey]);
+
   const todayTasks = tasks.filter(t => taskInPeriod(t,"daily",dateKey()));
   const doneTasks = todayTasks.filter(t => taskDone(t,dateKey())).length;
   const progress = todayTasks.length ? Math.round(doneTasks / todayTasks.length * 100) : 0;
@@ -157,7 +192,7 @@ function App() {
       <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><button className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} title="تبديل الوضع الليلي">{darkMode?<Sun size={17}/>:<Moon size={17}/>}</button><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
       <div className="content">
         {dataError && <div className="error data-error">{dataError}</div>}
-        {page==="home" && <Home today={today} tasks={todayTasks} habits={habits} goals={goals} progress={progress} setPage={setPage}/>}
+        {page==="home" && <Home today={today} tasks={todayTasks} habits={habits} goals={goals} progress={progress} setPage={setPage} journey={journey}/>}
         {page==="tasks" && <TasksPlanner tasks={tasks} setTasks={setTasks} selectedDate={taskDate} setSelectedDate={setTaskDate}/>}
         {page==="calendar" && <CalendarEvents events={plannerData.events} tasks={tasks} onChange={v=>updateList("events",v)} onTasksChange={setTasks} onOpenTasks={d=>{setTaskDate(d);setPage("tasks");}}/> }
         {page==="goals" && <Goals goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
@@ -180,9 +215,10 @@ function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,soc
  return <div className="auth-wrap"><div className="auth-art"><div className="art-orbit orbit1"/><div className="art-orbit orbit2"/><div className="art-copy"><div className="art-icon">✿</div><p>مساحتك.. أحلامك.. حكايتك</p><h1>خلي 2027<br/><em>سنتك أنتِ.</em></h1><span>خططي بهدوء، تقدمي بثقة، واحتفلي بكل خطوة.</span><div className="floating f1">🌷</div><div className="floating f2">⭐</div><div className="floating f3">🦋</div></div></div><div className="auth-panel"><div className="auth-brand"><div className="brand-mark"><Flower2/></div><b>بلانر 2027</b></div><div className="auth-box"><span className="eyebrow">أهلًا بكِ في مساحتك ♡</span><h2>{mode==="login"?"سعيدة بعودتك!":"ابدئي حكايتك الجديدة"}</h2><p>كل بداية جميلة تبدأ بخطوة صغيرة.</p><form onSubmit={submit}><label>البريد الإلكتروني</label><input type="email" required placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>كلمة المرور</label><input type="password" required minLength="6" placeholder="6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)}/><button className="primary wide">{mode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button></form><div className="or"><span/>أو تابعي باستخدام<span/></div><button className="social" onClick={()=>social("google")}><b>G</b> المتابعة باستخدام Google</button>{error&&<div className="error">{error}</div>}<div className="switch-auth">{mode==="login"?"ما عندك حساب؟":"عندك حساب بالفعل؟"} <button onClick={()=>setMode(mode==="login"?"signup":"login")}>{mode==="login"?"أنشئي حسابك":"سجّلي الدخول"}</button></div><small className="terms"><LockKeyhole size={12}/> بياناتك خاصة وآمنة.</small></div></div></div>
 }
 function PageHead({eyebrow,title,sub,icon:Icon=Sparkles}){return <div className="page-head"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></div><div className="head-icon"><Icon size={27}/></div></div>}
-function Home({today,tasks,habits,goals,progress,setPage}) {
+function Home({today,tasks,habits,goals,progress,setPage,journey}) {
  const done=habits.filter(h=>habitDone(h)).length;
  return <><div className="welcome-row"><div><span className="eyebrow">الثلاثاء؟ لا، يوم جديد وفرصة جديدة ✨</span><h1>أهلًا بكِ في مساحتك <span>♡</span></h1><p>{today} · خذي يومك خطوة بخطوة.</p></div><div className="welcome-sticker">🌈</div></div>
+ <Journey points={journeyPoints(journey)} todayPoints={Object.values(journey[dateKey()] || {}).reduce((a,b)=>a+b,0)}/>
  <section className="hero-banner"><div className="hero-deco">✿</div><div><span>YOUR YEAR, YOUR WAY</span><h2>2027.. اكتبيها<br/>بطريقتك الجميلة.</h2><p>ما تحتاجين تكونين مثالية، بس استمري.</p></div><div className="hero-sun">☀️</div></section>
  <div className="stats-grid"><Stat color="pink" icon={ListChecks} label="المهام المكتملة" value={`${tasks.filter(t=>taskDone(t,dateKey())).length}/${tasks.length}`} note="خطوة وراء خطوة"/><Stat color="purple" icon={Target} label="أهدافك" value={goals.length} note="أحلام قابلة للتحقيق"/><Stat color="mint" icon={Heart} label="عادات اليوم" value={`${done}/${habits.length}`} note="اهتمي بنفسك"/><Stat color="yellow" icon={Star} label="إنجاز اليوم" value={`${progress}%`} note="أنتِ تتقدمين!"/> </div>
  <div className="home-grid"><section className="panel"><div className="panel-title"><div><h3>قائمة اليوم</h3><small>ابدئي بالأهم، والباقي يجي ✨</small></div><button className="text-link" onClick={()=>setPage("tasks")}>كل المهام <ChevronLeft size={15}/></button></div><div className="task-list">{tasks.slice(0,4).map(t=><div className="task-line" key={t.id}><span className={taskDone(t,dateKey())?"task-check checked":"task-check"}>{taskDone(t,dateKey())&&<Check size={13}/>}</span><span className={taskDone(t,dateKey())?"done-text":""}>{t.text}</span></div>)}</div><div className="progress-foot"><div className="progress-track"><i style={{width:`${progress}%`}}/></div><b>{progress}%</b></div></section>
