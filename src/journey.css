@@ -240,3 +240,25 @@
  .garden-grove{grid-auto-rows:minmax(88px,1fr)}
  .garden-plot{min-height:88px}
 }
+
+
+/* Final calm, minimal garden surface */
+.garden-bird,.garden-butterfly,.garden-creature{display:none!important}
+.garden-scene{background:linear-gradient(180deg,#edf5e8 0%,#dcebd3 52%,#c6dfb9 100%)!important}
+.garden-scene:before{background:linear-gradient(180deg,#c9dfbb,#b5d3a5 70%,#a9ca98)!important}
+.garden-scene:after{background:linear-gradient(180deg,#a6c991,#8db87b)!important}
+.garden-sun{background:#fff1c7!important;box-shadow:0 0 28px #fff1c766!important}
+.garden-cloud{opacity:.45!important}
+.journey-heading h2{color:#38523c!important}
+.journey-heading p{color:#6e806e!important}
+.journey-heading small{color:#6c9568!important}
+.journey-streak{background:#fff7e4!important;color:#8d7445!important}
+.journey-progress{background:#fbfff6f2!important}
+.garden-welcome{color:#f9fff5!important}
+.edit-profile-name{display:block;border:0;background:transparent;color:#8b75b5;font-size:11px;padding:2px 0;cursor:pointer}
+@media(max-width:700px){
+ .journey-heading{display:block!important}
+ .journey-heading>div:first-child{max-width:100%}
+ .journey-heading h2{font-size:clamp(18px,4.8vw,23px)!important}
+ .journey-heading p{font-size:11px!important}
+}

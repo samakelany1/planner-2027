@@ -41,7 +41,7 @@ export function journeyStreak(journey, day) {
   while(done(cursor)){count++;cursor=previousDay(cursor);}
   return count;
 }
-export default function Journey({points=0,todayPoints=0,onNavigate,journey={},day}) {
+export default function Journey({points=0,todayPoints=0,onNavigate,journey={},day,dayComplete=false,displayName="سما"}) {
   const section=useRef(null);
   const [scroll,setScroll]=useState(0);
   useEffect(()=>{
@@ -52,7 +52,7 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
     return()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame);};
   },[]);
   const rewards=journey[day] || {};
-  const complete=Object.prototype.hasOwnProperty.call(rewards,'day_complete');
+  const complete=Boolean(dayComplete);
   const taskCount=Object.keys(rewards).filter(k=>k.startsWith('task_')).length;
   const habitCount=Object.keys(rewards).filter(k=>k.startsWith('habit_')).length;
   const goalCount=Object.keys(rewards).filter(k=>k.startsWith('goal_')||k.startsWith('achievement_')).length;
@@ -71,7 +71,7 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
   const gardenDays=[...new Set([...Object.keys(journey||{}),day].filter(Boolean))].sort();
   const getTree=(date,index)=>{
     const r=journey[date]||{};
-    const done=Object.prototype.hasOwnProperty.call(r,'day_complete');
+    const done=date===day?Boolean(dayComplete):Object.prototype.hasOwnProperty.call(r,'day_complete');
     const tc=Object.keys(r).filter(k=>k.startsWith('task_')).length;
     const hc=Object.keys(r).filter(k=>k.startsWith('habit_')).length;
     const gc=Object.keys(r).filter(k=>k.startsWith('goal_')||k.startsWith('achievement_')).length;
@@ -85,11 +85,10 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
   <div className="journey-stage">
   <div className="journey-world">
   <div className="journey-card">
-    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>كل يوم يترك شجرة في حديقتك</h2><p>{complete?'أحسنتِ! شجرتك اكتملت اليوم، وبقيت في حديقتك 🎉':'أنجزي مهامك لتشاهدي شجرة اليوم وهي تنمو'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
+    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>{(new Date().getHours()>=5&&new Date().getHours()<17?`صباح الخير يا ${displayName} ☀️`:`مساء الخير يا ${displayName} 🌙`)}</h2><p>{new Date().getHours()>=5&&new Date().getHours()<17?'يوم جديد، وفرصة جديدة تزهر فيها أحلامك.':'مساء هادئ يا جميلة، كل خطوة اليوم تستحق التقدير.'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
     <div className="garden-scene" aria-label="حديقتك وأشجار إنجازاتك">
       <div className="garden-sun"></div><div className="garden-cloud cloud-one"></div><div className="garden-cloud cloud-two"></div>
-      <div className="garden-bird bird-one">♥</div><div className="garden-bird bird-two">♥</div>
-      <div className="garden-butterfly butterfly-one">🦋</div><div className="garden-butterfly butterfly-two">🦋</div>
+      
       <div className="garden-hills"></div>
       <div className="garden-grove">
         {gardenTrees.map(item=><div key={item.date} className={`garden-plot ${item.current?'plot-today':''} ${item.complete?'plot-complete':''}`}>

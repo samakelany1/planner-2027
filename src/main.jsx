@@ -36,6 +36,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [journey, setJourney] = useState({});
+  const [customName, setCustomName] = useState("");
   const [journeyDay, setJourneyDay] = useState(() => dateKey());
   useEffect(() => { const id=setInterval(()=>setJourneyDay(dateKey()),30000); return ()=>clearInterval(id); },[]);
   const [dataReady, setDataReady] = useState(false);
@@ -76,6 +77,7 @@ function App() {
         if (!active) return;
         if (snap.exists()) {
           const data = snap.data();
+          setCustomName(data.customDisplayName || "");
           setJourney(data.journey || {});
           if (Array.isArray(data.tasks)) setTasks(data.tasks);
           if (Array.isArray(data.habits)) setHabits(data.habits.map(h=>({...h, history:h.history||{}})));
@@ -111,6 +113,17 @@ function App() {
   }, [user?.uid, dataReady, tasks, habits, goals, journal, income, expenses, plannerData, achievementCategories]);
 
   // Save each worship checkbox immediately, independently of the debounced planner save.
+  async function editDisplayName() {
+    const next = window.prompt("اكتبي الاسم الذي تريدين ظهوره في بلانرك:", customName || "");
+    if (next === null) return;
+    const clean = next.trim().slice(0, 32);
+    setCustomName(clean);
+    if (user?.uid && db) {
+      try { await setDoc(doc(db, "users", user.uid, "planner", "current"), { customDisplayName: clean, updatedAt: serverTimestamp() }, { merge: true }); }
+      catch (err) { console.error("Name save failed", err); setDataError("تعذر حفظ الاسم. حاولي مرة أخرى."); }
+    }
+  }
+
   async function saveReligiousEntry(day, item, value) {
     if (!user?.uid || !db || !dataReady) return;
     setPlannerData(prev => ({ ...prev, religious: { ...(prev.religious || {}), [day]: { ...(prev.religious?.[day] || {}), [item]: value } } }));
@@ -188,7 +201,7 @@ function App() {
   return <div className={`app-shell ${darkMode ? "dark-mode" : ""}`}>
     <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
       <div className="brand"><div className="brand-mark"><Flower2 size={25}/></div><div><b>بلانر <span>2027</span></b><small>سنة تشبهك ♡</small></div><button className="close-menu" onClick={()=>setMobileOpen(false)}><X/></button></div>
-      <div className="profile"><div className="avatar">🌼</div><div><b>{user.displayName || user.email?.split("@")[0] || "صديقتنا"}</b><small>مساحتك الخاصة</small></div><span className="online-dot"/></div>
+      <div className="profile"><div className="avatar">🌼</div><div><b>{customName || user.displayName || user.email?.split("@")[0] || "صديقتنا"}</b><small>مساحتك الخاصة</small><button type="button" className="edit-profile-name" onClick={editDisplayName} aria-label="تعديل الاسم">تعديل الاسم</button></div><span className="online-dot"/></div>
       <p className="nav-label">مساحتي</p>
       <nav>{nav.map(([label,Icon,id])=><button key={id} className={page===id?"nav-item active":"nav-item"} onClick={()=>{setPage(id);setMobileOpen(false)}}><Icon size={18}/><span>{label}</span>{id==="goals"&&<span className="nav-count">{goals.length}</span>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="upgrade-mini"><Crown size={20}/><b>مساحة أكبر لأحلامك</b><small>اكتشفي مزايا بلانر بلس</small><button onClick={()=>setPage("plus")}>اكتشفي Plus <ArrowUpRight size={14}/></button></div><button className="logout" onClick={()=>logout()}><LogOut size={17}/> تسجيل الخروج</button></div>
@@ -197,7 +210,7 @@ function App() {
       <header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">مساحتي <ChevronLeft size={14}/> <b>{pageTitle}</b></div><div className="top-actions"><button className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} title="تبديل الوضع الليلي">{darkMode?<Sun size={17}/>:<Moon size={17}/>}</button><span className="date-pill"><Sun size={15}/> 2027</span><div className="user-mini">🌷</div></div></header>
       <div className="content">
         {dataError && <div className="error data-error">{dataError}</div>}
-        {page==="home" && <Home today={today} tasks={todayTasks} habits={habits} goals={goals} progress={progress} setPage={setPage} journey={journey} journeyDay={journeyDay}/>}
+        {page==="home" && <Home today={today} tasks={todayTasks} habits={habits} goals={goals} progress={progress} setPage={setPage} journey={journey} journeyDay={journeyDay} customName={customName}/>}
         {page==="tasks" && <TasksPlanner tasks={tasks} setTasks={setTasks} selectedDate={taskDate} setSelectedDate={setTaskDate}/>}
         {page==="calendar" && <CalendarEvents events={plannerData.events} tasks={tasks} onChange={v=>updateList("events",v)} onTasksChange={setTasks} onOpenTasks={d=>{setTaskDate(d);setPage("tasks");}}/> }
         {page==="goals" && <Goals user={user} goals={goals} setGoals={setGoals} newGoal={newGoal} setNewGoal={setNewGoal} addGoal={addGoal}/>}
@@ -220,10 +233,10 @@ function AuthScreen({mode,setMode,email,setEmail,password,setPassword,submit,soc
  return <div className="auth-wrap"><div className="auth-art"><div className="art-orbit orbit1"/><div className="art-orbit orbit2"/><div className="art-copy"><div className="art-icon">✿</div><p>مساحتك.. أحلامك.. حكايتك</p><h1>خلي 2027<br/><em>سنتك أنتِ.</em></h1><span>خططي بهدوء، تقدمي بثقة، واحتفلي بكل خطوة.</span><div className="floating f1">🌷</div><div className="floating f2">⭐</div><div className="floating f3">🦋</div></div></div><div className="auth-panel"><div className="auth-brand"><div className="brand-mark"><Flower2/></div><b>بلانر 2027</b></div><div className="auth-box"><span className="eyebrow">أهلًا بكِ في مساحتك ♡</span><h2>{mode==="login"?"سعيدة بعودتك!":"ابدئي حكايتك الجديدة"}</h2><p>كل بداية جميلة تبدأ بخطوة صغيرة.</p><form onSubmit={submit}><label>البريد الإلكتروني</label><input type="email" required placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>كلمة المرور</label><input type="password" required minLength="6" placeholder="6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)}/><button className="primary wide">{mode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button></form><div className="or"><span/>أو تابعي باستخدام<span/></div><button className="social" onClick={()=>social("google")}><b>G</b> المتابعة باستخدام Google</button>{error&&<div className="error">{error}</div>}<div className="switch-auth">{mode==="login"?"ما عندك حساب؟":"عندك حساب بالفعل؟"} <button onClick={()=>setMode(mode==="login"?"signup":"login")}>{mode==="login"?"أنشئي حسابك":"سجّلي الدخول"}</button></div><small className="terms"><LockKeyhole size={12}/> بياناتك خاصة وآمنة.</small></div></div></div>
 }
 function PageHead({eyebrow,title,sub,icon:Icon=Sparkles}){return <div className="page-head"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></div><div className="head-icon"><Icon size={27}/></div></div>}
-function Home({today,tasks,habits,goals,progress,setPage,journey,journeyDay}) {
+function Home({today,tasks,habits,goals,progress,setPage,journey,journeyDay,customName}) {
  const done=habits.filter(h=>habitDone(h)).length;
  return <>
- <Journey onNavigate={setPage} points={journeyPoints(journey)} day={journeyDay} journey={journey} todayPoints={Object.values(journey[journeyDay] || {}).reduce((a,b)=>a+b,0)}/>
+ <Journey onNavigate={setPage} points={journeyPoints(journey)} day={journeyDay} journey={journey} todayPoints={Object.values(journey[journeyDay] || {}).reduce((a,b)=>a+b,0)} displayName={customName || "سما"} dayComplete={(() => { const daily=tasks.filter(t=>taskInPeriod(t,"daily",journeyDay)); return daily.length>0 && daily.every(t=>taskDone(t,journeyDay)) && habits.every(h=>habitDone(h,journeyDay)); })()}/>
  <section className="hero-banner"><div className="hero-deco">✿</div><div><span>YOUR YEAR, YOUR WAY</span><h2>2027.. اكتبيها<br/>بطريقتك الجميلة.</h2><p>ما تحتاجين تكونين مثالية، بس استمري.</p></div><div className="hero-sun">☀️</div></section>
  <div className="stats-grid"><Stat color="pink" icon={ListChecks} label="المهام المكتملة" value={`${tasks.filter(t=>taskDone(t,dateKey())).length}/${tasks.length}`} note="خطوة وراء خطوة"/><Stat color="purple" icon={Target} label="أهدافك" value={goals.length} note="أحلام قابلة للتحقيق"/><Stat color="mint" icon={Heart} label="عادات اليوم" value={`${done}/${habits.length}`} note="اهتمي بنفسك"/><Stat color="yellow" icon={Star} label="إنجاز اليوم" value={`${progress}%`} note="أنتِ تتقدمين!"/> </div>
  <div className="home-grid"><section className="panel"><div className="panel-title"><div><h3>قائمة اليوم</h3><small>ابدئي بالأهم، والباقي يجي ✨</small></div><button className="text-link" onClick={()=>setPage("tasks")}>كل المهام <ChevronLeft size={15}/></button></div><div className="task-list">{tasks.slice(0,4).map(t=><div className="task-line" key={t.id}><span className={taskDone(t,dateKey())?"task-check checked":"task-check"}>{taskDone(t,dateKey())&&<Check size={13}/>}</span><span className={taskDone(t,dateKey())?"done-text":""}>{t.text}</span></div>)}</div><div className="progress-foot"><div className="progress-track"><i style={{width:`${progress}%`}}/></div><b>{progress}%</b></div></section>
