@@ -81,6 +81,7 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
     return {date,percent:pct,tree:treeTypes[ti],typeIndex:ti,current:date===day,complete:done,index};
   };
   const gardenTrees=gardenDays.map(getTree);
+  const todayTree=gardenTrees.find(item=>item.current)?.tree || treeTypes[0];
   return <section ref={section} className="journey-experience" style={{'--journey-scroll':scroll}} dir="rtl" aria-label="حديقتي في 2027">
   <div className="journey-stage">
   <div className="journey-world">
@@ -109,7 +110,7 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
       <div className="garden-ground"></div>
       <div className="garden-welcome">{gardenTrees.length===1?'أول بذرة في حديقتك 🌱':`${gardenTrees.length} شجرة تنمو في حديقتك 🌳`}</div>
     </div>
-    <div className="journey-progress"><div><b>نمو شجرة اليوم</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-label="نمو شجرة اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{todayPoints.toLocaleString('ar-SA')} نقطة اليوم</span><span>{complete?'اكتملت الشجرة 🌳':`شجرة ${tree.name}`}</span></div></div>
+    <div className="journey-progress"><div><b>نمو شجرة اليوم</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-label="نمو شجرة اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{todayPoints.toLocaleString('ar-SA')} نقطة اليوم</span><span>{complete?'اكتملت الشجرة 🌳':`شجرة ${todayTree.name}`}</span></div></div>
     </div>
     <div className="journey-destinations" style={{opacity:Math.max(0,(scroll-.32)/.48),transform:`translateY(${(1-Math.min(1,Math.max(0,(scroll-.32)/.48)))*45}px)`,pointerEvents:scroll>.48?'auto':'none'}} aria-hidden={scroll<.48}>
       <h2>حديقتك، عالمك الجميل 🌷</h2><p>كل يوم نزرع بداية جديدة، وكل إنجاز يترك أثره</p>
