@@ -131,3 +131,104 @@
 .dark-mode .designed-panel,.dark-mode .ach-stats article,.dark-mode .buy-summary article,.dark-mode .buy-item,.dark-mode .fin-record-panel,.dark-mode .ach-empty,.dark-mode .buy-empty,.dark-mode .fin-empty{background:#242130;border-color:#393448}.dark-mode .designed-form input,.dark-mode .designed-form textarea,.dark-mode .designed-form select,.dark-mode .new-category-inline input,.dark-mode .new-category-inline select,.dark-mode .category-edit-row input{background:#302b3d;border-color:#494157;color:#f5f0fa}.dark-mode .ach-section-head h2,.dark-mode .buy-list-head h2,.dark-mode .fin-content-head h2,.dark-mode .designed-panel-head h2,.dark-mode .ach-stats b,.dark-mode .buy-summary b,.dark-mode .fin-overview b,.dark-mode .buy-item-info b,.dark-mode .fin-record-title b{color:#eee9f4}.dark-mode .ach-filter-row button,.dark-mode .buy-filters button,.dark-mode .manage-cats-btn,.dark-mode .fin-tabs button{background:#302b3d;border-color:#494157;color:#c9bbd7}
 @media(max-width:800px){.ach-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ach-stats,.buy-summary,.fin-overview{gap:8px}.ach-stats article,.buy-summary article,.fin-overview article{padding:13px}}
 @media(max-width:600px){.ach-banner,.buy-hero,.fin-hero{padding:22px;min-height:175px}.ach-banner h1,.buy-hero h1,.fin-hero h1{font-size:20px}.ach-art,.buy-hero-art,.fin-hero-art{font-size:48px}.ach-stats,.buy-summary,.fin-overview{grid-template-columns:1fr}.ach-stats article{padding:11px 14px}.ach-record-grid{grid-template-columns:1fr}.form-pair,.category-edit-grid{grid-template-columns:1fr}.new-category-inline{grid-template-columns:1fr 55px}.new-category-inline select,.new-category-inline .primary{grid-column:1/-1}.ach-section-head,.buy-list-head,.fin-content-head{align-items:start;flex-direction:column}.buy-filters{flex-wrap:wrap}.fin-record{gap:8px}.fin-record-amount b{font-size:9px}.buy-item{gap:8px;padding:10px}.buy-item-cost b{font-size:9px}}
+
+/* =========================================================
+   Planner 2027 — Botanical Journal Design Foundation v1.0
+   Visual-only foundation: existing routes, state and data remain intact.
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Alexandria:wght@300;400;500;600;700;800&display=swap');
+:root{
+  font-family:'IBM Plex Sans Arabic','Alexandria',sans-serif;
+  color:#343a32;background:#f6f2e9;
+  --ink:#343a32;--muted:#858b7f;--line:#e8e5d9;
+  --pink:#f3e5dc;--purple:#e8e9df;--mint:#e5ecdf;--yellow:#f3edda;
+  --accent:#687b50;--olive:#687b50;--sage:#a8b89a;--forest:#344c3a;
+  --cream:#f6f2e9;--paper:#fffcf6;--peach:#dfaf91;
+  background-color:var(--cream);
+}
+body{background:var(--cream);color:var(--ink)}
+.app-shell{background:var(--cream)}
+.sidebar{background:#f1eee5;border-left:1px solid #e4e0d4}
+.brand-mark{background:linear-gradient(145deg,#dce5d3,#a8b89a);color:#344c3a;border-radius:14px}
+.brand b span{color:var(--olive)}
+.brand small,.profile small{color:#858b7f}
+.profile{background:#e9eee4;border-color:#dce5d6;border-radius:16px}
+.avatar,.user-mini{background:#dce6d5;color:#526747}
+.nav-label{color:#929688}
+.nav-item{color:#747d6e;border-radius:12px;transition:background .22s ease,color .22s ease,transform .22s ease}
+.nav-item:hover{background:#e6ebdf;color:#526747;transform:translateX(-2px)}
+.nav-item.active{background:#dfe8d8;color:#40583c}
+.nav-count{background:#f8f7f0;color:#687b50}
+.upgrade-mini{background:linear-gradient(145deg,#e3eadc,#f0eee3);color:#526747}
+.upgrade-mini small{color:#7d8973}.upgrade-mini button{background:#fffcf6;color:#526747}
+.topbar{background:#fffcf6;border-bottom:1px solid var(--line)}
+.crumb{color:#929688}.crumb b{color:#465140}
+.date-pill{background:#eeeede;color:#687b50}
+.content{padding-top:36px}
+.eyebrow{color:#758b60;letter-spacing:.35px}
+.welcome-row h1,.page-head h1{color:#344c3a}
+.welcome-row h1 span{color:#879b70}
+.welcome-row p,.page-head p{color:#858b7f}
+.welcome-sticker{filter:saturate(.72)}
+.hero-banner{background:linear-gradient(112deg,#e8eee1 0%,#f2efe4 58%,#e7ede4 100%);border:1px solid #e1e7d9;border-radius:23px;box-shadow:0 12px 28px #5267470a}
+.hero-banner span{color:#71845e}.hero-banner h2{color:#40543b}.hero-banner p{color:#7e8976}
+.hero-deco{color:#ffffff80}.hero-sun{filter:saturate(.65)}
+.stats-grid{gap:14px}.stat-card{border:1px solid #e8e8dc;border-radius:17px;box-shadow:0 5px 16px #4b563c08}
+.stat-card.pink{background:#f3e9e1}.stat-card.purple{background:#eaece4}.stat-card.mint{background:#e7eee2}.stat-card.yellow{background:#f3efdf}
+.stat-top{color:#78816f}.stat-card strong{color:#40523b}.stat-card small{color:#8c9385}
+.home-grid{gap:16px}.panel{background:var(--paper);border:1px solid #e9e6dc;border-radius:19px;box-shadow:0 8px 22px #46513b08}
+.panel-title h3{color:#3f4d39}.panel-title small{color:#8b9185}
+.text-link,.round-link{color:#687b50}.round-link{background:#edf0e7}
+.task-line,.habit-line{border-bottom-color:#efeee7;color:#50594b}
+.task-check{border-color:#bdc9b3}.task-check.checked{background:#687b50;border-color:#687b50}
+.progress-track{background:#e9eadf}.progress-track i{background:linear-gradient(90deg,#a8b89a,#687b50)}.progress-foot b{color:#687b50}
+.habit-tick{border-color:#cbd5c3}.habit-tick.on{background:#78936a;border-color:#78936a}
+.quote-card{background:#f1efe2;border:1px solid #e8e6d8}.quote-card>span{color:#a8b89a}.quote-card small{color:#858b7f}
+.page-head h1{color:#344c3a}.head-icon{background:#e6ecdf;color:#687b50;border-radius:17px}
+.add-form input,.auth-box input,.budget-input input{border-color:#e5e5da;background:#fffcf6;color:#3f493a;border-radius:12px}
+.add-form input:focus,.auth-box input:focus,.budget-input input:focus{border-color:#9aab88;box-shadow:0 0 0 3px #a8b89a24}
+.primary{background:#687b50;box-shadow:0 5px 13px #52674720}.primary:hover{background:#526747}
+.task-row{border-bottom-color:#eeede5;color:#485244}.check-btn{border-color:#c4cfbb}.check-btn.checked{background:#687b50;border-color:#687b50}
+.delete-btn,.delete-goal{color:#a6a995}
+.calendar-panel,.designed-panel{background:var(--paper);border-color:#e8e5da;box-shadow:0 8px 24px #46513b08}
+.calendar-head button{background:#e9eee3;color:#687b50}.calendar-day{background:#f5f3eb;color:#485244}.calendar-day:nth-of-type(7n+1){background:#e9eee3}.calendar-note{background:#f1efe2;color:#78816c}
+.goal-card{background:#f2e9df}.goal-card.gc1{background:#e9ebe3}.goal-card.gc2{background:#e7eee2}.goal-card.gc3{background:#f2efdf}
+.goal-card h3{color:#46513e}.goal-progress input{accent-color:#687b50}
+.habit-card{background:var(--paper);border-color:#e8e5da;color:#3f493a}.habit-card.habit-done{background:#edf2e9;border-color:#d9e4d2}.habit-card i{background:#e9eee3;color:#687b50}.habit-card.habit-done i{background:#78936a}
+.budget-summary{background:linear-gradient(110deg,#e5ecdf,#f1efe4)}
+.designed-panel{border-radius:20px}.designed-panel-head h2{color:#40523b}.designed-panel-head small{color:#758b60}.round-close{background:#edf0e7;color:#687b50}
+.designed-form label{color:#78816f}.designed-form input,.designed-form textarea,.designed-form select,.new-category-inline input,.new-category-inline select,.category-edit-row input{border-color:#e5e5da;background:#fffcf6;color:#3f493a;border-radius:12px}
+.ach-banner,.buy-hero,.fin-hero{background:linear-gradient(115deg,#e8eee1 0%,#f2efe4 58%,#e7ede4 100%);border:1px solid #e1e7d9;color:#40523b}
+.ach-banner h1,.buy-hero h1,.fin-hero h1{color:#344c3a}.ach-banner p,.buy-hero p,.fin-hero p{color:#7e8976}
+.ach-kicker,.buy-hero small,.fin-hero small{color:#71845e}
+.ach-cta,.buy-add-btn,.fin-add-btn{background:#687b50;box-shadow:0 8px 20px #52674720}
+.ach-stats article,.buy-summary article,.fin-overview article,.buy-item,.fin-record-panel,.ach-empty,.buy-empty,.fin-empty{background:var(--paper);border-color:#e8e5da;box-shadow:0 6px 18px #46513b08}
+.ach-stats article>span,.buy-item-icon,.fin-record-icon{background:#edf0e7;color:#687b50}
+.ach-stats b,.buy-summary b,.fin-overview article b,.buy-item-info b,.fin-record-title b{color:#40523b}
+.ach-section-head h2,.buy-list-head h2,.fin-content-head h2{color:#40523b}
+.ach-section-head small,.buy-list-head small,.fin-content-head small{color:#758b60}
+.manage-cats-btn,.ach-filter-row button,.buy-filters button,.fin-tabs button{border-color:#e5e5da;background:#fffcf6;color:#718067}
+.ach-filter-row button.selected,.buy-filters button.selected,.fin-tabs button.active{background:#e8eee1;border-color:#d6e0cd;color:#526747}
+.ach-record.pink{background:#f3e9e1;border-color:#eadbd0}.ach-record.purple{background:#eaece4;border-color:#dfe3d6}.ach-record.mint{background:#e7eee2;border-color:#d9e4d2}.ach-record.yellow{background:#f3efdf;border-color:#e9e3c9}.ach-record.blue{background:#e9eff0;border-color:#dce5e4}.ach-record.lavender{background:#efeee8;border-color:#e3e1d7}
+.ach-record h3,.ach-empty h3,.buy-empty h3,.fin-empty h3{color:#40523b}.ach-record p{color:#78816f}
+.buy-summary article:nth-child(1),.fin-overview .fin-ob{background:#f3efdf}.buy-summary article:nth-child(2),.fin-overview .fin-debt{background:#eaece4}.buy-summary article:nth-child(3),.fin-overview .fin-credit{background:#e7eee2}
+.buy-tick{border-color:#c4cfbb}.buy-item.is-bought .buy-tick{background:#687b50;border-color:#687b50}
+.fin-progress{background:#e9eadf}.fin-progress i{background:linear-gradient(90deg,#a8b89a,#687b50)}
+/* Dark mode keeps the same botanical identity. */
+.dark-mode{--ink:#e9eddf;--muted:#a5ad9c;--line:#394337;background:#20291f;color:#e9eddf}
+.dark-mode .app-shell,.dark-mode body{background:#20291f;color:#e9eddf}
+.dark-mode .sidebar{background:#253024;border-color:#394337}
+.dark-mode .topbar,.dark-mode .panel,.dark-mode .designed-panel,.dark-mode .ach-stats article,.dark-mode .buy-summary article,.dark-mode .buy-item,.dark-mode .fin-record-panel,.dark-mode .ach-empty,.dark-mode .buy-empty,.dark-mode .fin-empty{background:#293428;border-color:#3b4938}
+.dark-mode .profile{background:#303d2d;border-color:#43523e}.dark-mode .nav-item{color:#b6c0ad}.dark-mode .nav-item.active,.dark-mode .nav-item:hover{background:#3a4a35;color:#e3ecd9}
+.dark-mode .welcome-row h1,.dark-mode .page-head h1,.dark-mode .panel-title h3,.dark-mode .stat-card strong,.dark-mode .designed-panel-head h2,.dark-mode .ach-section-head h2,.dark-mode .buy-list-head h2,.dark-mode .fin-content-head h2{color:#e4eadb}
+.dark-mode .hero-banner,.dark-mode .ach-banner,.dark-mode .buy-hero,.dark-mode .fin-hero{background:linear-gradient(112deg,#344331,#303a2d 58%,#293a31);border-color:#465541}
+.dark-mode .hero-banner h2,.dark-mode .ach-banner h1,.dark-mode .buy-hero h1,.dark-mode .fin-hero h1{color:#e6eddd}
+.dark-mode .hero-banner p,.dark-mode .ach-banner p,.dark-mode .buy-hero p,.dark-mode .fin-hero p{color:#bdc8b5}
+.dark-mode .stat-card.pink,.dark-mode .stat-card.purple,.dark-mode .stat-card.mint,.dark-mode .stat-card.yellow,.dark-mode .goal-card,.dark-mode .goal-card.gc1,.dark-mode .goal-card.gc2,.dark-mode .goal-card.gc3{background:#303b2e;border-color:#43503e}
+.dark-mode .add-form input,.dark-mode .auth-box input,.dark-mode .budget-input input,.dark-mode .designed-form input,.dark-mode .designed-form textarea,.dark-mode .designed-form select,.dark-mode .new-category-inline input,.dark-mode .new-category-inline select,.dark-mode .category-edit-row input{background:#202a20;border-color:#465541;color:#e9eddf}
+.dark-mode .calendar-day,.dark-mode .calendar-day:nth-of-type(7n+1),.dark-mode .calendar-note,.dark-mode .quote-card{background:#303b2e;color:#cbd5c2}
+.dark-mode .task-line,.dark-mode .habit-line{border-color:#3b4938;color:#d6dece}
+.dark-mode .ach-record.pink,.dark-mode .ach-record.purple,.dark-mode .ach-record.mint,.dark-mode .ach-record.yellow,.dark-mode .ach-record.blue,.dark-mode .ach-record.lavender{background:#303b2e;border-color:#43503e}
+.dark-mode .buy-item-info b,.dark-mode .fin-record-title b,.dark-mode .ach-record h3,.dark-mode .buy-summary b,.dark-mode .fin-overview article b{color:#e4eadb}
+@media(max-width:700px){.content{padding:25px 16px 90px}.welcome-row h1{font-size:22px}.hero-banner{padding:23px 20px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-grid{grid-template-columns:1fr}.sidebar{background:#f1eee5}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
