@@ -85,7 +85,7 @@ function App() {
           if (typeof data.journal === "string") setJournal(data.journal);
           if (data.income !== undefined) setIncome(String(data.income));
           if (data.expenses !== undefined) setExpenses(String(data.expenses));
-          setPlannerData({ religious: data.religious || {}, cycles: Array.isArray(data.cycles) ? data.cycles : [], reminders: Array.isArray(data.reminders) ? data.reminders : [], events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
+          setPlannerData({ religious: data.religious || {}, religiousItems: Array.isArray(data.religiousItems) ? data.religiousItems : [], cycles: Array.isArray(data.cycles) ? data.cycles : [], reminders: Array.isArray(data.reminders) ? data.reminders : [], events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
           if (Array.isArray(data.achievementCategories) && data.achievementCategories.length) setAchievementCategories(data.achievementCategories);
         }
         setDataReady(true);
@@ -147,23 +147,9 @@ function App() {
   useEffect(() => {
     if (!user?.uid || !db || !dataReady) return;
     const day = journeyDay, earned = { login: 5 };
-    const saudiDateKey = value => {
-      if (!value) return "";
-      const date = value instanceof Date ? value : new Date(value);
-      if (Number.isNaN(date.getTime())) return "";
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(date);
-      const part = type => parts.find(item => item.type === type)?.value || "";
-      return `${part("year")}-${part("month")}-${part("day")}`;
-    };
     tasks.forEach(t => {
-      // Recurring tasks are keyed by the exact day they were checked.
-      // One-off tasks use their completion timestamp, interpreted in Saudi time.
-      const completedToday = t.repeat
-        ? taskDone(t, day)
-        : Boolean(t.done && t.completedAt && saudiDateKey(t.completedAt) === day);
-      if (completedToday) earned[`task_${t.id}`] = 10;
+      const completed = t.repeat ? t.donePeriods?.[day] : t.completedAt;
+      if (completed && dateKey(new Date(completed)) === day) earned[`task_${t.id}`] = 10;
     });
     habits.forEach(h => { if (habitDone(h, day)) earned[`habit_${h.id}`] = 10; });
     goals.forEach(g => [25,50,75,100].forEach(m => {
