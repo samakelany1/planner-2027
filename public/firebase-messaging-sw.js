@@ -5,6 +5,7 @@ firebase.initializeApp({
   apiKey: "AIzaSyD7zSd65y4y5QP9sgwuNKd4pahRpvRtUEc",
   authDomain: "planner-2027-9c3b6.firebaseapp.com",
   projectId: "planner-2027-9c3b6",
+  messagingSenderId: "678560645853",
   appId: "1:678560645853:web:cf2f367a1bedce01111134"
 });
 

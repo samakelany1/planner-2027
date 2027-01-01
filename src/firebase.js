@@ -12,6 +12,7 @@ const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyD7zSd65y4y5QP9sgwuNKd4pahRpvRtUEc",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "planner-2027-9c3b6.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "planner-2027-9c3b6",
+  messagingSenderId: "678560645853",
   appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:678560645853:web:cf2f367a1bedce01111134"
 };
 export const firebaseReady = Object.values(firebaseConfig).every(Boolean);
