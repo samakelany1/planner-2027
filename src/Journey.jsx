@@ -61,38 +61,54 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
   const growth=percent/100;
   const streak=day?journeyStreak(journey,day):0;
   const treeTypes=[
-    {name:'الكرز',leaf:'#e99ab8',fruit:'#d85f86',flower:'#f6c8d9'},
+    {name:'الكرز',leaf:'#83b77b',fruit:'#d85f86',flower:'#f6c8d9'},
     {name:'الخوخ',leaf:'#9bc58a',fruit:'#f2a66f',flower:'#f6c6b0'},
     {name:'الليمون',leaf:'#a9c96e',fruit:'#e6d75e',flower:'#fff0a8'},
     {name:'الماغنوليا',leaf:'#9dbd9a',fruit:'#e7a9c7',flower:'#f4d5e5'},
-    {name:'الزيتون',leaf:'#9eae79',fruit:'#a9b66b',flower:'#e9dfb2'},
+    {name:'الزيتون',leaf:'#879d62',fruit:'#a9b66b',flower:'#e9dfb2'},
     {name:'اللوز',leaf:'#8fbd9c',fruit:'#dca8bd',flower:'#fff0f3'}
   ];
-  const typeIndex=[...String(day||'2027-01-01')].reduce((n,ch)=>n+ch.charCodeAt(0),0)%treeTypes.length;
-  const tree=treeTypes[typeIndex];
+  const gardenDays=[...new Set([...Object.keys(journey||{}),day].filter(Boolean))].sort();
+  const getTree=(date,index)=>{
+    const r=journey[date]||{};
+    const done=Object.prototype.hasOwnProperty.call(r,'day_complete');
+    const tc=Object.keys(r).filter(k=>k.startsWith('task_')).length;
+    const hc=Object.keys(r).filter(k=>k.startsWith('habit_')).length;
+    const gc=Object.keys(r).filter(k=>k.startsWith('goal_')||k.startsWith('achievement_')).length;
+    const ac=Object.keys(r).filter(k=>k.startsWith('achievement_')).length;
+    const pct=done?100:Math.min(94,5+tc*13+hc*8+gc*6+ac*10);
+    const ti=[...String(date)].reduce((n,ch)=>n+ch.charCodeAt(0),0)%treeTypes.length;
+    return {date,percent:pct,tree:treeTypes[ti],typeIndex:ti,current:date===day,complete:done,index};
+  };
+  const gardenTrees=gardenDays.map(getTree);
   return <section ref={section} className="journey-experience" style={{'--journey-scroll':scroll}} dir="rtl" aria-label="حديقتي في 2027">
   <div className="journey-stage">
   <div className="journey-world">
   <div className="journey-card">
-    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>كل إنجاز ينبت شيئًا جميلًا</h2><p>{complete?'أحسنتِ! شجرتك اكتملت اليوم 🎉':'اسقي بذرتك بإنجازاتك ومهامك اليوم'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
-    <div className="garden-scene" role="img" aria-label={`شجرة ${tree.name} نمت بنسبة ${percent}% اليوم`}>
+    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>كل يوم يترك شجرة في حديقتك</h2><p>{complete?'أحسنتِ! شجرتك اكتملت اليوم، وبقيت في حديقتك 🎉':'أنجزي مهامك لتشاهدي شجرة اليوم وهي تنمو'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
+    <div className="garden-scene" aria-label="حديقتك وأشجار إنجازاتك">
       <div className="garden-sun"></div><div className="garden-cloud cloud-one"></div><div className="garden-cloud cloud-two"></div>
+      <div className="garden-bird bird-one">♥</div><div className="garden-bird bird-two">♥</div>
+      <div className="garden-butterfly butterfly-one">🦋</div><div className="garden-butterfly butterfly-two">🦋</div>
       <div className="garden-hills"></div>
-      <div className="garden-ground"><div className="garden-soil"></div>
-        <div className={`garden-tree tree-${typeIndex}`} style={{'--growth':growth,'--leaf':tree.leaf,'--fruit':tree.fruit,'--flower':tree.flower}}>
-          <div className="tree-trunk"></div>
-          {growth>.16&&<><i className="tree-branch branch-left"></i><i className="tree-branch branch-right"></i></>}
-          {growth>.08&&<div className="tree-crown crown-one"></div>}
-          {growth>.28&&<><div className="tree-crown crown-two"></div><div className="tree-crown crown-three"></div></>}
-          {growth>.52&&<><div className="tree-crown crown-four"></div><div className="tree-crown crown-five"></div></>}
-          {growth>.72&&<><div className="tree-crown crown-six"></div><div className="tree-crown crown-seven"></div></>}
-          {growth>.82&&Array.from({length:7},(_,i)=><span key={i} className={`tree-fruit fruit-${i}`}></span>)}
-          {growth>=1&&<div className="tree-sparkles">✦ ✧ ✦</div>}
-        </div>
-        <div className="garden-seed" style={{opacity:growth>.12?0:1}}>●</div>
-        <div className="garden-flower flower-a">✿</div><div className="garden-flower flower-b">✿</div><div className="garden-flower flower-c">✿</div>
+      <div className="garden-grove">
+        {gardenTrees.map(item=><div key={item.date} className={`garden-plot ${item.current?'plot-today':''} ${item.complete?'plot-complete':''}`}>
+          <div className="garden-tree" style={{'--growth':item.percent/100,'--leaf':item.tree.leaf,'--fruit':item.tree.fruit,'--flower':item.tree.flower}}>
+            <div className="tree-trunk"></div>
+            {item.percent>8&&<div className="tree-crown crown-one"></div>}
+            {item.percent>28&&<><div className="tree-crown crown-two"></div><div className="tree-crown crown-three"></div></>}
+            {item.percent>52&&<><div className="tree-crown crown-four"></div><div className="tree-crown crown-five"></div></>}
+            {item.percent>72&&<><div className="tree-crown crown-six"></div><div className="tree-crown crown-seven"></div></>}
+            {item.percent>82&&Array.from({length:5},(_,i)=><span key={i} className={`tree-fruit fruit-${i}`}></span>)}
+            {item.complete&&<div className="tree-sparkles">✦</div>}
+          </div>
+          {item.percent<=8&&<span className="plot-seed">●</span>}
+          <span className="plot-date">{item.date===day?'اليوم':item.date.slice(5)}</span>
+          <span className="plot-name">{item.tree.name}</span>
+        </div>)}
       </div>
-      <div className="garden-label"><span>{complete?'🌳 شجرتك اكتملت!':growth<.2?'🌱 بذرتك بدأت تنمو':growth<.55?'🌿 نبتتك تكبر':'🌸 شجرتك تزهر'}</span><b>شجرة {tree.name} · {day}</b></div>
+      <div className="garden-ground"></div>
+      <div className="garden-welcome">{gardenTrees.length===1?'أول بذرة في حديقتك 🌱':`${gardenTrees.length} شجرة تنمو في حديقتك 🌳`}</div>
     </div>
     <div className="journey-progress"><div><b>نمو شجرة اليوم</b><span>{percent}%</span></div><div className="journey-bar" role="progressbar" aria-label="نمو شجرة اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><i style={{width:`${percent}%`}}/></div><div><span>{todayPoints.toLocaleString('ar-SA')} نقطة اليوم</span><span>{complete?'اكتملت الشجرة 🌳':`شجرة ${tree.name}`}</span></div></div>
     </div>
