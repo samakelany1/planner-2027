@@ -1,1 +1,36 @@
 .lt{--ink:#3d354e;--muted:#81798b;--accent:#8b70b5;max-width:1050px;margin:auto;color:var(--ink);display:grid;gap:16px}.lt *{box-sizing:border-box}.lt-head h1{font-size:clamp(26px,5vw,38px);margin:0}.lt-head p,.lt-card p{color:var(--muted);margin:6px 0}.lt h2{font-size:19px;margin:8px 0 0}.lt h3{font-size:17px;margin:8px 0}.lt button,.lt input{font:inherit}.lt button{cursor:pointer;border:1px solid #e9e3ef;border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px}.lt button:hover{border-color:#bda8da}.lt button[aria-pressed=true],.lt .selected{background:#8b70b5;color:white;border-color:#8b70b5}.lt-hero{background:linear-gradient(135deg,#eee7fa,#fce9ef);border-radius:24px;padding:24px}.lt-hero.cycle{background:linear-gradient(135deg,#fce4ed,#f3e8fa)}.lt-big{font-size:40px}.lt-progress{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}.lt-progress>strong{font-size:30px}.lt-progress>div{grid-column:1/-1;background:#e8e0ef;height:9px;border-radius:20px;overflow:hidden}.lt-progress i{display:block;background:#9b80c8;height:100%;border-radius:20px}.lt-days{display:flex;gap:7px;overflow:auto}.lt-days button{flex:1;min-width:45px;display:grid;gap:4px;place-items:center}.lt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.lt-card{border:1px solid #eee9f2;border-radius:20px;padding:17px;background:#fff;min-width:0}.lt-card.tone0{background:#f4eefb}.lt-card.tone1{background:#fff0f3}.lt-card.tone2{background:#edf6ef}.lt-card.tone3{background:#fff3e8}.lt-cardtop{display:flex;justify-content:space-between;align-items:center}.lt-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#ffffffa8;font-size:24px}.lt-card small{display:block;color:var(--muted);margin:10px 0}.lt-card button+button{margin-inline-start:6px}.lt-form{display:grid;gap:10px;background:#fff;border:1px solid #eee9f2;border-radius:20px;padding:18px}.lt-form input{min-width:0;border:1px solid #e9e3ef;border-radius:10px;padding:10px;width:100%}.lt-form label{display:grid;gap:5px}.lt-form>button:last-child,.lt-hero>button{background:#8b70b5;color:white;border-color:#8b70b5}.lt>p{font-size:13px;color:var(--muted)}
+
+/* Botanical Journal — reminders experience */
+.botanical-reminders{--ink:#344438;--muted:#788477;--accent:#687b50;color:var(--ink)}
+.botanical-reminders .lt-head h1{color:#344c3a;letter-spacing:-.6px}
+.botanical-reminders .lt-head p,.botanical-reminders .lt-card p{color:#788477}
+.botanical-reminders .reminder-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(125deg,#e8eee1 0%,#f6f2e9 58%,#f1e8dc 100%);border:1px solid #e0e6d9;box-shadow:0 12px 30px #344c3a0b}
+.botanical-reminders .reminder-hero h2{font-size:25px;color:#344c3a;margin:12px 0 4px}
+.botanical-reminders .reminder-hero p{color:#657464;margin:0;max-width:560px}
+.botanical-reminders .reminder-hero>button,.botanical-reminders .lt-form>button:last-child{background:#687b50;color:#fff;border-color:#687b50;border-radius:14px;padding:11px 17px}
+.botanical-reminders .reminder-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:8px}
+.botanical-reminders .reminder-section-heading h2{margin:0;color:#344c3a}
+.botanical-reminders .reminder-section-heading p{margin:5px 0 0;color:#788477;font-size:13px}
+.botanical-reminders .reminder-section-heading>span{font-size:12px;color:#687b50;background:#edf1e8;border-radius:999px;padding:7px 11px;white-space:nowrap}
+.botanical-reminders .reminder-schedule{background:#fffdf8;border:1px solid #e9e7dc;border-radius:22px;padding:5px 18px;box-shadow:0 10px 28px #344c3a08}
+.botanical-reminders .reminder-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #efeee7}
+.botanical-reminders .reminder-row:last-child{border-bottom:0}
+.botanical-reminders .reminder-emoji{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:#f0f2e9;font-size:22px}
+.botanical-reminders .reminder-copy{display:grid;gap:4px;flex:1;min-width:100px}
+.botanical-reminders .reminder-copy strong{font-size:15px;color:#344c3a}
+.botanical-reminders .reminder-copy small{font-size:12px;color:#899184}
+.botanical-reminders .reminder-time{display:grid;gap:4px;color:#899184;font-size:10px}
+.botanical-reminders .reminder-time input,.botanical-reminders .reminder-form-fields input{border:1px solid #e5e8de;background:#fafbf7;border-radius:10px;padding:8px 9px;color:#344438;font:inherit;min-width:112px}
+.botanical-reminders .reminder-switch{display:flex;align-items:center;gap:7px;font-size:11px;color:#687b50;white-space:nowrap}
+.botanical-reminders .reminder-switch input{accent-color:#687b50;width:17px;height:17px}
+.botanical-reminders .reminder-custom-form{background:#fffdf8;border-color:#e9e7dc;box-shadow:0 10px 28px #344c3a08}
+.botanical-reminders .reminder-custom-form h2{margin:0;color:#344c3a}
+.botanical-reminders .reminder-custom-form>p{margin:0;color:#788477;font-size:13px}
+.botanical-reminders .reminder-form-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.botanical-reminders .reminder-form-fields label{display:grid;gap:6px;color:#788477;font-size:12px}
+.botanical-reminders .lt-card{background:#fffdf8;border-color:#e9e7dc;box-shadow:0 8px 22px #344c3a08}
+.botanical-reminders .lt-card.tone0,.botanical-reminders .lt-card.tone1,.botanical-reminders .lt-card.tone2,.botanical-reminders .lt-card.tone3{background:#fffdf8}
+.botanical-reminders .lt-card .lt-icon{background:#edf1e8}
+.botanical-reminders .lt-card button{border-color:#dfe5d8;color:#536b45}
+.botanical-reminders .reminder-note{background:#f1f3ec;border:1px solid #e3e8dc;border-radius:14px;padding:12px 14px;line-height:1.8;color:#6c7868}
+@media(max-width:640px){.botanical-reminders .reminder-hero{align-items:stretch;flex-direction:column;padding:20px}.botanical-reminders .reminder-hero>button{width:100%}.botanical-reminders .reminder-row{gap:9px;flex-wrap:wrap}.botanical-reminders .reminder-copy{min-width:calc(100% - 65px)}.botanical-reminders .reminder-time{margin-inline-start:53px}.botanical-reminders .reminder-switch{margin-inline-start:auto}.botanical-reminders .reminder-schedule{padding-inline:12px}.botanical-reminders .reminder-form-fields{grid-template-columns:1fr}}

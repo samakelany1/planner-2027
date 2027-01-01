@@ -85,7 +85,7 @@ function App() {
           if (typeof data.journal === "string") setJournal(data.journal);
           if (data.income !== undefined) setIncome(String(data.income));
           if (data.expenses !== undefined) setExpenses(String(data.expenses));
-          setPlannerData({ religious: data.religious || {}, religiousItems: Array.isArray(data.religiousItems) ? data.religiousItems : [], cycles: Array.isArray(data.cycles) ? data.cycles : [], reminders: Array.isArray(data.reminders) ? data.reminders : [], events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
+          setPlannerData({ religious: data.religious || {}, religiousItems: Array.isArray(data.religiousItems) ? data.religiousItems : [], cycles: Array.isArray(data.cycles) ? data.cycles : [], reminders: Array.isArray(data.reminders) ? data.reminders : [], notificationPrefs: data.notificationPrefs || {}, events: Array.isArray(data.events) ? data.events : [], journalEntries: Array.isArray(data.journalEntries) ? data.journalEntries : (data.journal ? [{id:1,title:"تدوينتي السابقة",content:data.journal,date:"2026-12-20"}] : []), achievements: Array.isArray(data.achievements) ? data.achievements : [], purchases: Array.isArray(data.purchases) ? data.purchases : [], obligations: Array.isArray(data.obligations) ? data.obligations : [], debts: Array.isArray(data.debts) ? data.debts : [] });
           if (Array.isArray(data.achievementCategories) && data.achievementCategories.length) setAchievementCategories(data.achievementCategories);
         }
         setDataReady(true);
@@ -103,7 +103,7 @@ function App() {
     const ref = doc(db, "users", user.uid, "planner", "current");
     const timer = window.setTimeout(async () => {
       try {
-        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, achievementCategories, events: plannerData.events || [], journalEntries: plannerData.journalEntries || [], achievements: plannerData.achievements || [], purchases: plannerData.purchases || [], obligations: plannerData.obligations || [], debts: plannerData.debts || [], cycles: plannerData.cycles || [], reminders: plannerData.reminders || [], updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(ref, { tasks, habits, goals, journal, income, expenses, achievementCategories, events: plannerData.events || [], journalEntries: plannerData.journalEntries || [], achievements: plannerData.achievements || [], purchases: plannerData.purchases || [], obligations: plannerData.obligations || [], debts: plannerData.debts || [], cycles: plannerData.cycles || [], reminders: plannerData.reminders || [], notificationPrefs: plannerData.notificationPrefs || {}, updatedAt: serverTimestamp() }, { merge: true });
         setDataError("");
       } catch (err) {
         setDataError("لم نتمكن من حفظ التغييرات. تحققي من اتصالك بالإنترنت.");
