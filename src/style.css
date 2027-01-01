@@ -232,3 +232,26 @@ body{background:var(--cream);color:var(--ink)}
 .dark-mode .buy-item-info b,.dark-mode .fin-record-title b,.dark-mode .ach-record h3,.dark-mode .buy-summary b,.dark-mode .fin-overview article b{color:#e4eadb}
 @media(max-width:700px){.content{padding:25px 16px 90px}.welcome-row h1{font-size:22px}.hero-banner{padding:23px 20px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-grid{grid-template-columns:1fr}.sidebar{background:#f1eee5}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Botanical Journal — Home & reminders visual pass */
+.hero-banner{background:linear-gradient(118deg,#edf0e5 0%,#f7f3e9 56%,#e5ede0 100%);border:1px solid #e0e6d8;box-shadow:0 14px 34px #4c60400b;min-height:208px;padding:34px 38px}
+.hero-banner:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #91a47b33;border-radius:50%;left:5%;top:-95px;box-shadow:0 0 0 22px #91a47b0a,0 0 0 48px #91a47b08}
+.hero-banner span{color:#788c68;letter-spacing:1.5px;font-weight:700}
+.hero-banner h2{color:#354b36;font-size:clamp(23px,2.6vw,31px);line-height:1.55}
+.hero-banner p{color:#75816d}
+.hero-deco{color:#8da17a18;font-size:210px;left:7%;top:-88px}
+.hero-sun{font-size:48px;filter:saturate(.7)}
+.stats-grid{gap:14px;margin:20px 0}
+.stat-card{background:#fffdf8!important;border:1px solid #e9e9df;box-shadow:0 7px 22px #45563b08;border-radius:18px;min-height:132px;padding:18px 19px;position:relative;overflow:hidden}
+.stat-card:after{content:"";position:absolute;width:62px;height:62px;border:1px solid #9aaa8a35;border-radius:50%;left:-19px;bottom:-28px}
+.stat-card.pink,.stat-card.purple,.stat-card.mint,.stat-card.yellow{background:#fffdf8!important}
+.stat-top{color:#77816e}.stat-card strong{color:#40563d}.stat-card small{color:#89917f}.stat-card svg{color:#71885f}
+.home-grid{gap:16px}.home-grid .panel{background:#fffdf8;border:1px solid #e9e9df;box-shadow:0 8px 25px #45563b08;border-radius:19px;padding:21px}
+.panel-title h3{color:#40563d}.panel-title small{color:#89917f}.text-link,.round-link{color:#71885f}.round-link{background:#edf1e8}
+.task-line{border-color:#edf0e8;color:#4b5547}.task-check{border-color:#c8d2be}.task-check.checked{background:#71885f;border-color:#71885f}.progress-track{background:#e9ede4}.progress-track i{background:linear-gradient(90deg,#b5c5a5,#71885f)}.progress-foot b{color:#657d55}
+.habit-line{border-color:#edf0e8;color:#4b5547}.habit-tick{border-color:#d5ddce}.habit-tick.on{background:#81976f;border-color:#81976f}
+.quote-card{background:#f1f2e9;border:1px solid #e3e7db;border-radius:17px;padding:18px 22px}.quote-card>span{color:#9eaf8c}.quote-card p{color:#465742}.quote-card small{color:#829077}.quote-card>svg{color:#8ca17a}
+/* Reminder and tracker surfaces follow the same paper-and-botanical language. */
+.lt{color:#40513d}.lt-head h1{color:#354b36}.lt-head p{color:#7f8b77}.lt-hero{background:linear-gradient(120deg,#edf1e7,#f8f5ec)!important;border:1px solid #e0e7d9;border-radius:20px;box-shadow:0 9px 25px #465b3b0b}.lt-hero h2{color:#40563d}.lt-hero p{color:#7d8975}.lt-hero button,.lt-form>button,.lt-card button{background:#71885f;color:#fff;border-color:#71885f;border-radius:10px}.lt-form{background:#fffdf8;border:1px solid #e8eade;border-radius:18px;box-shadow:0 8px 24px #45563b08}.lt-form h3{color:#40563d}.lt-form input,.lt-form select{background:#fff;border:1px solid #e1e6db;border-radius:10px;color:#465342}.lt-grid .lt-card{background:#fffdf8;border:1px solid #e8eade;border-radius:17px;box-shadow:0 7px 20px #45563b08}.lt-card h3{color:#40563d}.lt-card p,.lt-card small{color:#84907d}.lt-card .lt-icon{background:#edf1e8;border-radius:13px}.lt-days button{background:#fffdf8;border:1px solid #e3e8dc;color:#687962}.lt-days button.selected{background:#e8eee2;border-color:#bdcdb1;color:#405b3b}.lt-progress>div{background:#e9ede4}.lt-progress>div i{background:linear-gradient(90deg,#b5c5a5,#71885f)}
+.dark-mode .hero-banner{background:linear-gradient(118deg,#344331,#303a2d 56%,#293a31);border-color:#465541}.dark-mode .hero-banner h2{color:#e6eddd}.dark-mode .stat-card,.dark-mode .home-grid .panel,.dark-mode .lt-form,.dark-mode .lt-grid .lt-card{background:#293428!important;border-color:#3b4938;box-shadow:none}.dark-mode .stat-card strong,.dark-mode .panel-title h3,.dark-mode .lt-head h1,.dark-mode .lt-hero h2,.dark-mode .lt-form h3,.dark-mode .lt-card h3{color:#e4eadb}.dark-mode .stat-top,.dark-mode .stat-card small,.dark-mode .task-line,.dark-mode .habit-line,.dark-mode .lt-head p,.dark-mode .lt-card p,.dark-mode .lt-card small{color:#b5c0ad}.dark-mode .quote-card{background:#303b2e;border-color:#43503e}.dark-mode .quote-card p{color:#e0e8d9}.dark-mode .lt-hero{background:linear-gradient(120deg,#344331,#303a2d)!important;border-color:#465541}.dark-mode .lt-form input,.dark-mode .lt-form select{background:#202a20;border-color:#465541;color:#e9eddf}
+@media(max-width:700px){.hero-banner{padding:25px 21px;min-height:180px}.hero-banner h2{font-size:23px}.stats-grid{gap:10px}.stat-card{min-height:116px;padding:14px}.home-grid .panel{padding:17px}}
