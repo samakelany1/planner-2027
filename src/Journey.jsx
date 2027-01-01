@@ -86,7 +86,7 @@ export default function Journey({points=0,todayPoints=0,onNavigate,journey={},da
   <div className="journey-stage">
   <div className="journey-world">
   <div className="journey-card">
-    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>{(new Date().getHours()>=5&&new Date().getHours()<17?`صباح الخير يا ${displayName} ☀️`:`مساء الخير يا ${displayName} 🌙`)}</h2><p>{new Date().getHours()>=5&&new Date().getHours()<17?'يوم جديد، وفرصة جديدة تزهر فيها أحلامك.':'مساء هادئ يا جميلة، كل خطوة اليوم تستحق التقدير.'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
+    <div className="journey-heading"><div><small>حديقتي اليومية 🌷</small><h2>{(new Date().getHours()>=4&&new Date().getHours()<17?`صباح الخير يا ${displayName} ☀️`:`مساء الخير يا ${displayName} 🌙`)}</h2><p>{new Date().getHours()>=4&&new Date().getHours()<17?'يوم جديد، وفرصة جديدة تزهر فيها أحلامك.':'مساء هادئ يا جميلة، كل خطوة اليوم تستحق التقدير.'}</p><strong className="journey-streak">🔥 ستريك {streak.toLocaleString('ar-SA')} {streak===1?'يوم':'أيام'}</strong></div><div className="journey-today"><b>+{todayPoints}</b><span>نقاط اليوم</span></div></div>
     <div className="garden-scene" aria-label="حديقتك وأشجار إنجازاتك">
       <div className="garden-sun"></div><div className="garden-cloud cloud-one"></div><div className="garden-cloud cloud-two"></div>
       
