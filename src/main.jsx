@@ -147,9 +147,23 @@ function App() {
   useEffect(() => {
     if (!user?.uid || !db || !dataReady) return;
     const day = journeyDay, earned = { login: 5 };
+    const saudiDateKey = value => {
+      if (!value) return "";
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(date);
+      const part = type => parts.find(item => item.type === type)?.value || "";
+      return `${part("year")}-${part("month")}-${part("day")}`;
+    };
     tasks.forEach(t => {
-      const completed = t.repeat ? t.donePeriods?.[day] : t.completedAt;
-      if (completed && dateKey(new Date(completed)) === day) earned[`task_${t.id}`] = 10;
+      // Recurring tasks are keyed by the exact day they were checked.
+      // One-off tasks use their completion timestamp, interpreted in Saudi time.
+      const completedToday = t.repeat
+        ? taskDone(t, day)
+        : Boolean(t.done && t.completedAt && saudiDateKey(t.completedAt) === day);
+      if (completedToday) earned[`task_${t.id}`] = 10;
     });
     habits.forEach(h => { if (habitDone(h, day)) earned[`habit_${h.id}`] = 10; });
     goals.forEach(g => [25,50,75,100].forEach(m => {
