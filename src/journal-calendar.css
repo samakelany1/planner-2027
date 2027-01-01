@@ -40,3 +40,44 @@
 .calendar-repeat-label{display:grid;gap:7px;color:#68715f;font-size:13px}.calendar-repeat-label select{width:100%;padding:11px;border:1px solid #e6e1d7;border-radius:12px;background:#fffdf8;color:#343a32;font:inherit}
 .calendar-edit-btn{flex:0 0 auto;width:34px;height:34px;border:1px solid #e5e2d8;border-radius:10px;background:#fffdf8;color:#687b50;display:grid;place-items:center;cursor:pointer}
 @media(max-width:650px){.calendar-toolbar{display:grid;grid-template-columns:1fr}.calendar-toolbar .calendar-head{grid-row:1}.calendar-view-switch{justify-content:center}.calendar-period-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-period-day{padding:12px 4px}.calendar-view-switch button{flex:1}}
+
+/* Botanical scrapbook calendar redesign */
+.calendar-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:4px 0 22px;padding:4px 8px}
+.calendar-intro h1{font-size:clamp(25px,3vw,34px);margin:7px 0;color:#174b45;letter-spacing:-.5px}
+.calendar-intro h1 em{font-style:normal;color:#147d78}
+.calendar-intro p{margin:0;color:#7c8779;font-size:12px}
+.calendar-intro-art{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#e7f2e8;font-size:38px;transform:rotate(-7deg)}
+.calendar-intro-art span{position:absolute;right:-8px;bottom:-6px;font-size:23px}
+.scrapbook-calendar{max-width:none;margin:0 auto;padding:clamp(13px,2vw,24px);border:1px solid #dce8df;border-radius:22px;background:#fffdf7;box-shadow:0 12px 34px #31594b0c}
+.calendar-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.calendar-topline .calendar-head{margin:0;gap:14px;justify-content:center}
+.calendar-topline .calendar-head h2{font-size:clamp(18px,2.4vw,25px);color:#126c68;margin:0}
+.calendar-topline .calendar-head h2 span{color:#234c46;font-size:.72em}
+.calendar-topline .calendar-head button{width:38px;height:38px;border-radius:50%;background:#e6f2ec;color:#146d67;border:1px solid #d3e6dc}
+.calendar-view-switch{background:#eaf3ed;border-radius:30px;padding:4px}
+.calendar-view-switch button{border-radius:24px;color:#37645a;padding:9px 15px}
+.calendar-view-switch button.active{background:#fffdf7;color:#0b6d68;box-shadow:0 2px 8px #244e3d16}
+.calendar-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 2px 15px;color:#526d63;font-size:11px}
+.calendar-legend span{display:inline-flex;align-items:center;gap:5px}
+.calendar-legend i{font-style:normal;font-weight:800}
+.legend-event{color:#9b4e7a}.legend-task{color:#547a36}.legend-observance{color:#b77b31}
+.hijri-legend{margin-inline-start:auto;color:#849084;font-size:10px}
+.scrapbook-grid{gap:0;border:1px solid #cddfd7;border-radius:10px;overflow:hidden;background:#cddfd7}
+.scrapbook-grid>b{padding:13px 3px;background:#e0f1e9;color:#126b68;font-size:12px;border-inline-end:1px solid #cddfd7}
+.scrapbook-grid .scrapbook-day{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:5px;min-height:clamp(82px,11vw,132px);padding:9px 9px 7px;border:0;border-inline-end:1px solid #d7e4dc;border-bottom:1px solid #d7e4dc;border-radius:0;background:#fffdf7;color:#164b43;text-align:right}
+.scrapbook-grid .scrapbook-day:nth-child(odd){background:#fbf9f1}
+.scrapbook-grid .scrapbook-day strong{font-size:16px;line-height:1.1}
+.scrapbook-grid .scrapbook-day small{margin-top:auto;align-self:flex-start;color:#16746d;font-size:11px;font-weight:700}
+.scrapbook-grid .scrapbook-day.selected{background:#e4f3ec;color:#075f5b;box-shadow:inset 0 0 0 2px #178b7d}
+.scrapbook-grid .scrapbook-day.selected strong{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#087d76;color:white}
+.calendar-sticker{align-self:center;display:grid;place-items:center;width:39px;height:39px;border:1px solid #e4d9c4;background:#fff8e9;border-radius:4px;box-shadow:2px 3px 0 #d7cbb5;transform:rotate(-5deg);font-size:22px;margin-top:2px}
+.scrapbook-grid .scrapbook-day.has-items:after{display:none}
+.scrapbook-grid .scrapbook-day i{position:absolute;bottom:8px;right:9px;width:6px;height:6px;border-radius:50%;background:#b47b39}
+.calendar-note{background:#eaf3ed;color:#507367;border:1px dashed #c9ded2;text-align:center;font-size:11px}
+.selected-day-panel{margin-top:18px;border:1px solid #dce8df;background:#fffdf8;border-radius:20px}
+.selected-day-panel .eyebrow{color:#167a70}
+.observance-list{background:#f2f6ed;border-color:#dce8d7}
+.observance-card{background:#fffdf7}
+.calendar-add-form .primary{background:#137c73}
+.calendar-kind button.active{background:#e0f1e9;color:#126d65}
+@media(max-width:650px){.calendar-intro{margin-bottom:15px}.calendar-intro-art{width:58px;height:58px;font-size:29px}.calendar-topline{display:flex;flex-direction:column-reverse;align-items:stretch}.calendar-topline .calendar-head{justify-content:center}.calendar-view-switch{display:flex;justify-content:center}.calendar-view-switch button{flex:1}.calendar-legend{gap:9px;font-size:10px}.hijri-legend{width:100%;margin-inline-start:0}.scrapbook-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.scrapbook-grid>b{font-size:9px;padding:10px 1px}.scrapbook-grid .scrapbook-day{min-height:76px;padding:7px 5px}.scrapbook-grid .scrapbook-day strong{font-size:13px}.scrapbook-grid .scrapbook-day small{font-size:9px}.calendar-sticker{width:27px;height:27px;font-size:15px}.scrapbook-grid .scrapbook-day.selected strong{width:23px;height:23px}}
