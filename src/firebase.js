@@ -4,7 +4,8 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signInWithPopup, signOut, onAuthStateChanged
 } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { getMessaging, getToken, isSupported } from "firebase/messaging";
 
 // Firebase Web config (public client configuration; Firestore Rules protect user data).
 const firebaseConfig = {
@@ -22,3 +23,24 @@ export const registerEmail = (email, password) => createUserWithEmailAndPassword
 export const loginEmail = (email, password) => signInWithEmailAndPassword(auth, email, password);
 export const loginGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const logout = () => signOut(auth);
+// Web Push: the VAPID key is public and is safe to ship in the client.
+export const enablePlannerPush = async () => {
+  if (!app || !auth?.currentUser || !db || typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    throw new Error("push-not-supported");
+  }
+  if (!(await isSupported())) throw new Error("push-not-supported");
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") throw new Error("permission-denied");
+  const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+  const messaging = getMessaging(app);
+  const token = await getToken(messaging, {
+    vapidKey: "BB1Z37tf0HaXHPXf_GhjCnHtz0XAjVknTGcGgynzNhC0IZja0XHDRcyojGg_nR7JyVi_JCvELztRHOWjT0bAcM8",
+    serviceWorkerRegistration: registration
+  });
+  if (!token) throw new Error("token-unavailable");
+  const tokenId = encodeURIComponent(token).slice(0, 900);
+  await setDoc(doc(db, "users", auth.currentUser.uid, "pushTokens", tokenId), {
+    token, platform: "web", updatedAt: serverTimestamp(), enabled: true
+  }, { merge: true });
+  return true;
+};
